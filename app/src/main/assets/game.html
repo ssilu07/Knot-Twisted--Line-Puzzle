@@ -4,48 +4,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Knot Twisted</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Fredoka One';src:local('SF Pro Rounded Heavy'),local('SF Pro Rounded Bold'),local('Arial Rounded MT Bold'),local('Segoe UI Bold'),local('Roboto Bold');font-weight:700 900;font-style:normal}
+@font-face{font-family:'Nunito';src:local('SF Pro Rounded'),local('Segoe UI'),local('Roboto');font-weight:400 800;font-style:normal}
+:root{--font-display:'Fredoka One',ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold','Segoe UI',Roboto,system-ui,sans-serif;--font-body:'Nunito',ui-rounded,'SF Pro Rounded','Segoe UI',Roboto,system-ui,sans-serif}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;font-family:'Nunito',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-body);touch-action:none;-webkit-user-select:none;user-select:none}
 body{background:linear-gradient(135deg,#0f0c29 0%,#302b63 50%,#24243e 100%)}
 canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
 #ui-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10}
 #top-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;pointer-events:auto;flex-wrap:wrap;gap:8px}
-#level-badge{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;font-family:'Fredoka One',cursive;font-size:16px;padding:6px 16px;border-radius:30px;box-shadow:0 4px 15px rgba(238,90,36,0.4);transition:transform 0.3s}
+#level-badge{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;font-family:var(--font-display);font-weight:800;font-size:16px;padding:6px 16px;border-radius:30px;box-shadow:0 4px 15px rgba(238,90,36,0.4);transition:transform 0.3s}
+#boss-badge{display:none;background:linear-gradient(135deg,#feca57,#e67e22,#d63031);color:#fff;font-family:var(--font-display);font-weight:800;font-size:13px;padding:5px 12px;border-radius:30px;box-shadow:0 4px 15px rgba(230,126,34,0.5);border:1px solid rgba(255,255,255,0.4);animation:badgeBump 1.4s infinite ease-in-out}
 #moves-badge, #timer-badge, #total-stars{background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);color:#fff;font-weight:700;font-size:14px;padding:6px 14px;border-radius:30px;border:1px solid rgba(255,255,255,0.2);transition:transform 0.2s}
+#moves-badge.warn{background:rgba(255,71,87,0.35);border-color:#ff4757;color:#ffd2d2}
 #timer-badge{display:none;color:#feca57}
 #total-stars{color:#feca57;font-weight:800;cursor:pointer}
 #cross-badge{background:rgba(255,100,100,0.25);backdrop-filter:blur(10px);color:#ff6b6b;font-weight:800;font-size:14px;padding:6px 14px;border-radius:30px;border:1px solid rgba(255,100,100,0.3);position:absolute;top:65px;right:20px;pointer-events:none;transition:transform 0.2s,opacity 0.3s}
-#bottom-bar{position:absolute;bottom:30px;left:0;width:100%;display:flex;justify-content:center;gap:12px;pointer-events:auto;padding:0 16px}
-.btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;font-family:'Fredoka One',cursive;font-size:14px;padding:11px 22px;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(102,126,234,0.4);transition:transform 0.15s,box-shadow 0.15s}
+#bottom-bar{position:absolute;bottom:30px;left:0;width:100%;display:flex;justify-content:center;gap:10px;pointer-events:auto;padding:0 16px}
+.btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;font-family:var(--font-display);font-weight:800;font-size:14px;padding:11px 22px;border-radius:30px;cursor:pointer;box-shadow:0 4px 20px rgba(102,126,234,0.4);transition:transform 0.15s,box-shadow 0.15s}
 .btn:active{transform:scale(0.92)}
-.btn.reset{background:linear-gradient(135deg,#f093fb,#f5576c);box-shadow:0 4px 20px rgba(245,87,108,0.4)}
-.btn.hint{background:linear-gradient(135deg,#feca57,#ff9f43);box-shadow:0 4px 20px rgba(254,202,87,0.4);color:#333}
-.btn.sound{background:linear-gradient(135deg,#1dd1a1,#10ac84);box-shadow:0 4px 20px rgba(29,209,161,0.4);font-size:18px;padding:11px 16px}
+.btn.reset{background:linear-gradient(135deg,#f093fb,#f5576c);box-shadow:0 4px 20px rgba(245,87,108,0.4);font-size:18px;padding:11px 16px}
+.btn.undo{background:linear-gradient(135deg,#48dbfb,#0abde3);box-shadow:0 4px 20px rgba(72,219,251,0.4);font-size:18px;padding:11px 16px}
+.btn.hint{background:linear-gradient(135deg,#feca57,#ff9f43);box-shadow:0 4px 20px rgba(254,202,87,0.4);color:#333;padding:11px 16px}
+.btn.scissors{background:linear-gradient(135deg,#ff7675,#d63031);box-shadow:0 4px 20px rgba(214,48,49,0.4);color:#fff;padding:11px 16px}
+.btn.settings{background:linear-gradient(135deg,#1dd1a1,#10ac84);box-shadow:0 4px 20px rgba(29,209,161,0.4);font-size:18px;padding:11px 16px}
+.btn.share{background:linear-gradient(135deg,#48dbfb,#0abde3);box-shadow:0 4px 20px rgba(72,219,251,0.35);color:#082032;font-size:15px;padding:11px 22px}
 .btn.menu{background:linear-gradient(135deg,#54a0ff,#2e86de);box-shadow:0 4px 20px rgba(84,160,255,0.4);font-size:18px;padding:11px 16px}
 .btn:disabled{opacity:0.4}
-#hint-count{font-size:12px;font-weight:800}
+#hint-count,#scissors-count{font-size:12px;font-weight:800}
+.peg-slot-tag{display:inline-block;font-size:11px;font-weight:800;margin-left:6px;padding:2px 8px;border-radius:12px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.25);vertical-align:middle;letter-spacing:0.4px}
+#tutorial-banner{position:absolute;top:68px;left:50%;transform:translateX(-50%) translateY(-6px);background:rgba(20,18,48,0.88);backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:800;padding:8px 16px;border-radius:30px;border:1px solid rgba(254,202,87,0.55);box-shadow:0 6px 20px rgba(0,0,0,0.45);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity 0.4s ease,transform 0.4s ease;z-index:15}
+#tutorial-banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 .screen-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(15,12,41,0.9);backdrop-filter:blur(8px);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:20;pointer-events:auto;transition:opacity 0.3s}
 .screen-overlay.show{display:flex}
-.screen-overlay h1{font-family:'Fredoka One',cursive;font-size:42px;background:linear-gradient(135deg,#f093fb,#f5576c,#feca57,#48dbfb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.screen-overlay h1{font-family:var(--font-display);font-weight:900;font-size:42px;background:linear-gradient(135deg,#f093fb,#f5576c,#feca57,#48dbfb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
 .screen-overlay p{color:rgba(255,255,255,0.7);font-size:16px;font-weight:700;margin-bottom:30px}
+
+/* Settings Modal Dialog */
+dialog#settings-screen{margin:auto;border:1px solid rgba(255,255,255,0.18);border-radius:24px;background:linear-gradient(160deg,rgba(24,20,56,0.97),rgba(15,12,41,0.98));color:#fff;width:90%;max-width:360px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,0.65);font-family:var(--font-body)}
+dialog#settings-screen:modal{overscroll-behavior:contain}
+dialog#settings-screen::backdrop{background:rgba(8,6,22,0.78);backdrop-filter:blur(6px);overflow:hidden;overscroll-behavior:contain}
+.settings-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.settings-header h1{font-family:var(--font-display);font-weight:900;font-size:28px;background:linear-gradient(135deg,#f093fb,#feca57,#48dbfb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0}
+.settings-close-x{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.settings-close-x:active{transform:scale(0.92)}
+.settings-list{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:12px 14px;cursor:pointer;transition:background 0.15s}
+.setting-row:active{background:rgba(255,255,255,0.12)}
+.setting-info{display:flex;flex-direction:column;gap:2px;text-align:left}
+.setting-label{font-size:15px;font-weight:800;color:#fff}
+.setting-desc{font-size:11px;font-weight:700;color:rgba(255,255,255,0.6)}
+.toggle-switch{position:relative;width:48px;height:28px;border-radius:20px;background:rgba(255,255,255,0.2);border:none;cursor:pointer;flex-shrink:0;transition:background 0.2s}
+.toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);transition:transform 0.2s}
+.toggle-switch[aria-checked="true"]{background:linear-gradient(135deg,#1dd1a1,#10ac84)}
+.toggle-switch[aria-checked="true"]::after{transform:translateX(20px)}
 
 /* Start Screen */
 #start-screen{background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);z-index:30}
 #start-screen .sub{color:rgba(255,255,255,0.5);font-size:14px;font-weight:700;margin-bottom:12px;letter-spacing:2px}
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;width:90%;max-width:320px}
-.mode-btn{padding:14px;border-radius:15px;border:none;font-family:'Nunito',sans-serif;font-weight:800;color:white;cursor:pointer;transition:transform 0.1s}
+.mode-btn{padding:14px;border-radius:15px;border:none;font-family:var(--font-body);font-weight:800;color:white;cursor:pointer;transition:transform 0.1s}
 .mode-btn:active{transform:scale(0.95)}
 .mode-classic{background:linear-gradient(135deg,#667eea,#764ba2)}
 .mode-time{background:linear-gradient(135deg,#ff6b6b,#ee5a24)}
 .mode-zen{background:linear-gradient(135deg,#1dd1a1,#10ac84)}
 .mode-daily{background:linear-gradient(135deg,#feca57,#ff9f43);color:#333}
-.main-actions{display:flex;gap:12px;margin-top:10px}
-.action-btn{padding:12px 20px;border-radius:20px;border:none;font-weight:800;color:white;background:rgba(255,255,255,0.1);backdrop-filter:blur(5px);cursor:pointer}
+.main-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center;width:92%;max-width:360px}
+.action-btn{padding:12px 16px;border-radius:20px;border:none;font-weight:800;color:white;background:rgba(255,255,255,0.1);backdrop-filter:blur(5px);cursor:pointer;transition:transform 0.12s}
+.action-btn:active{transform:scale(0.95)}
+
+/* Daily Streak */
+#streak-pill{display:none;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(255,107,107,0.22),rgba(254,202,87,0.22));border:1px solid rgba(254,202,87,0.5);color:#feca57;font-weight:800;font-size:13px;padding:6px 14px;border-radius:30px;margin-bottom:12px;box-shadow:0 4px 14px rgba(254,202,87,0.18)}
+#streak-strip{display:none;grid-template-columns:repeat(7,1fr);gap:6px;width:92%;max-width:350px;margin-bottom:14px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:8px}
+.streak-day{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;border-radius:10px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.65);font-size:10px;font-weight:800;gap:2px}
+.streak-day .sd-num{font-size:9px;opacity:0.8}
+.streak-day .sd-val{font-size:11px;color:#feca57}
+.streak-day.claimed{background:rgba(29,209,161,0.22);border:1px solid rgba(29,209,161,0.5);color:#fff}
+.streak-day.today{background:linear-gradient(135deg,rgba(254,202,87,0.35),rgba(255,159,67,0.35));border:1px solid #feca57;color:#fff;box-shadow:0 0 12px rgba(254,202,87,0.35);animation:badgeBump 0.6s ease}
 
 /* Win Screen */
+.win-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;width:92%;max-width:420px}
+.btn.double-stars{background:linear-gradient(135deg,#feca57,#ff9f43);color:#2d1f00;box-shadow:0 4px 20px rgba(254,202,87,0.45);font-size:16px;padding:14px 22px}
+.btn.double-stars:disabled{opacity:0.65;cursor:default}
 #win-screen h1{animation:titlePop 0.6s ease-out}
 @keyframes titlePop{0%{transform:scale(0) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes badgeBump{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -53,11 +95,67 @@ canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
 #stars-row span{font-size:40px;opacity:0;transform:scale(0)}
 
 /* Shop Screen */
-.shop-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:15px;width:90%;max-width:350px;margin-bottom:20px;max-height:50vh;overflow-y:auto;padding:10px}
-.shop-item{background:rgba(255,255,255,0.1);border-radius:15px;padding:15px 5px;text-align:center;color:white;font-weight:700;border:2px solid transparent;cursor:pointer}
-.shop-item.owned{border-color:rgba(255,255,255,0.3)}
-.shop-item.equipped{border-color:#1dd1a1;background:rgba(29,209,161,0.2)}
-.shop-icon{font-size:32px;margin-bottom:5px}
+.shop-header{display:flex;align-items:center;justify-content:space-between;width:92%;max-width:400px;margin-bottom:10px}
+.shop-header h1{margin-bottom:0;font-size:32px}
+#shop-stars{background:rgba(255,255,255,0.14);border:1px solid rgba(254,202,87,0.45);color:#feca57;font-weight:800;font-size:14px;padding:6px 14px;border-radius:30px;backdrop-filter:blur(8px)}
+.shop-tabs{display:flex;gap:8px;width:92%;max-width:400px;background:rgba(255,255,255,0.08);padding:5px;border-radius:18px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.12)}
+.shop-tab{flex:1;padding:9px 8px;border:none;border-radius:13px;background:transparent;color:rgba(255,255,255,0.68);font-family:var(--font-body);font-weight:800;font-size:13px;cursor:pointer;transition:background 0.2s,color 0.2s,transform 0.1s}
+.shop-tab:active{transform:scale(0.96)}
+.shop-tab.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;box-shadow:0 4px 14px rgba(102,126,234,0.4)}
+.shop-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;width:92%;max-width:400px;margin-bottom:16px;max-height:52vh;overflow-y:auto;padding:4px}
+.shop-grid.boards-grid{grid-template-columns:repeat(2, 1fr)}
+.shop-item{background:rgba(255,255,255,0.09);border-radius:16px;padding:10px 8px;text-align:center;color:white;font-weight:700;border:2px solid rgba(255,255,255,0.08);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;transition:transform 0.12s,border-color 0.15s,background 0.15s}
+.shop-item:active{transform:scale(0.95)}
+.shop-item.owned{border-color:rgba(255,255,255,0.28)}
+.shop-item.equipped{border-color:#1dd1a1;background:rgba(29,209,161,0.2);box-shadow:0 0 14px rgba(29,209,161,0.25)}
+.shop-preview-canvas{position:static;width:54px;height:54px;display:block;flex-shrink:0}
+#shop-screen,#levels-screen,#achievements-screen{z-index:40}
+dialog#achievements-screen{margin:0;padding:0;border:none;max-width:none;max-height:none;width:100%;height:100%;background:rgba(15,12,41,0.94);color:#fff}
+dialog#achievements-screen[open]{display:flex}
+dialog#achievements-screen:modal{overscroll-behavior:contain}
+dialog#achievements-screen::backdrop{background:rgba(10,8,28,0.8);overflow:hidden;overscroll-behavior:contain}
+.ach-header{display:flex;align-items:center;justify-content:space-between;width:92%;max-width:400px;margin-bottom:10px}
+.ach-header h1{margin-bottom:0;font-size:30px}
+#ach-summary{background:rgba(255,255,255,0.14);border:1px solid rgba(254,202,87,0.45);color:#feca57;font-weight:800;font-size:13px;padding:6px 14px;border-radius:30px}
+.ach-list{display:flex;flex-direction:column;gap:8px;width:92%;max-width:400px;max-height:60vh;overflow-y:auto;margin-bottom:16px;padding:4px}
+.ach-card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:10px 12px;transition:border-color 0.2s,background 0.2s}
+.ach-card.unlocked{background:linear-gradient(135deg,rgba(29,209,161,0.2),rgba(16,172,132,0.15));border-color:rgba(29,209,161,0.55)}
+.ach-icon{font-size:28px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,0.08);flex-shrink:0;filter:grayscale(1) opacity(0.55)}
+.ach-card.unlocked .ach-icon{filter:none;background:rgba(29,209,161,0.22)}
+.ach-info{flex:1;min-width:0}
+.ach-title{font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px}
+.ach-desc{font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px}
+.ach-prog{font-size:11px;color:#48dbfb;font-weight:700;margin-top:3px}
+.ach-reward{font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;background:rgba(254,202,87,0.18);color:#feca57;white-space:nowrap}
+.ach-card.unlocked .ach-reward{background:#1dd1a1;color:#08241d}
+
+/* Achievement Toast */
+#toast-region{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;width:92%;max-width:360px;pointer-events:none}
+.ach-toast{pointer-events:auto;position:relative;inset:auto;margin:0;width:100%;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid rgba(254,202,87,0.65);border-radius:16px;padding:10px 14px;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,0.45);opacity:0;transform:translateY(-16px) scale(0.96);transition:opacity 0.25s ease,transform 0.25s ease;transition-behavior:allow-discrete}
+.ach-toast:is(:popover-open,.\:popover-open,.show){opacity:1;transform:translateY(0) scale(1)}
+@starting-style{.ach-toast:is(:popover-open,.\:popover-open,.show){opacity:0;transform:translateY(-16px) scale(0.96)}}
+.ach-toast-icon{font-size:24px;flex-shrink:0}
+.ach-toast-body{flex:1;min-width:0}
+.ach-toast-kicker{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#feca57}
+.ach-toast-title{font-size:13px;font-weight:800;color:#fff}
+.ach-toast-close{background:rgba(255,255,255,0.14);border:none;color:#fff;width:24px;height:24px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){.ach-toast{transition:none}}
+.theme-swatch{width:100%;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,0.28);box-shadow:inset 0 2px 5px rgba(0,0,0,0.45)}
+.shop-item-name{font-size:12px;font-weight:800;line-height:1.2;color:#fff}
+.shop-item-status{font-size:11px;font-weight:800;padding:3px 9px;border-radius:12px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.9)}
+.shop-item.equipped .shop-item-status{background:#1dd1a1;color:#08241d}
+.shop-item:not(.owned) .shop-item-status{background:rgba(254,202,87,0.18);color:#feca57}
+@media (max-width: 380px){
+  .shop-grid{grid-template-columns:repeat(2, 1fr);gap:8px;max-height:50vh}
+  .shop-header h1{font-size:28px}
+  #top-bar{padding:12px 12px;gap:6px}
+  #level-badge{font-size:14px;padding:5px 12px}
+  #moves-badge,#timer-badge,#total-stars{font-size:12px;padding:5px 10px}
+  #bottom-bar{bottom:20px;gap:6px;padding:0 10px}
+  .btn{padding:10px 12px;font-size:13px}
+  #tutorial-banner{font-size:11.5px;padding:7px 12px;top:62px}
+}
 
 /* Levels Map Screen */
 .levels-header{text-align:center;margin-bottom:8px}
@@ -67,7 +165,7 @@ canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
 .nav-arrow{background:rgba(255,255,255,0.18);border:none;color:white;font-size:16px;border-radius:50%;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform 0.1s,background 0.15s}
 .nav-arrow:active{transform:scale(0.9)}
 .chapter-info{text-align:center;flex:1;margin:0 8px}
-.chapter-title{font-family:'Fredoka One',cursive;font-size:15px;color:#fff}
+.chapter-title{font-family:var(--font-display);font-weight:800;font-size:15px;color:#fff}
 .chapter-sub{font-size:12px;color:rgba(255,255,255,0.7);font-weight:700;margin-top:2px}
 .jump-btn{background:rgba(254,202,87,0.18);border:1px solid rgba(254,202,87,0.4);color:#feca57;font-weight:800;font-size:12px;padding:6px 14px;border-radius:20px;cursor:pointer;margin-bottom:8px;transition:transform 0.1s}
 .jump-btn:active{transform:scale(0.95)}
@@ -83,7 +181,7 @@ canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
 .emoji-deco{font-size:60px;margin-bottom:20px;animation:bounce 2s ease-in-out infinite}
 @keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-12px) rotate(-5deg)}50%{transform:translateY(-18px) rotate(0)}75%{transform:translateY(-12px) rotate(5deg)}}
 @keyframes pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
-#confetti-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:19}
+#confetti-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:35}
 </style>
 </head>
 <body>
@@ -92,33 +190,89 @@ canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
 <div id="ui-overlay">
   <div id="top-bar">
     <div id="level-badge">Level 1</div>
+    <div id="boss-badge">👑 BOSS LEVEL</div>
     <div id="moves-badge">Moves: 0</div>
     <div id="timer-badge">⏳ 60s</div>
     <div id="total-stars" onclick="openShop()">⭐ 0</div>
   </div>
   <div id="cross-badge">Crossings: 0</div>
+  <div id="tutorial-banner">Drag a pin to untangle all red ✕ crossings!</div>
   <div id="bottom-bar">
     <button class="btn menu" onclick="goHome()">🏠</button>
     <button class="btn reset" onclick="resetLevel()">🔄</button>
+    <button class="btn undo" id="undo-btn" onclick="undoMove()" disabled>↩️</button>
     <button class="btn hint" id="hint-btn" onclick="useHint()">💡 <span id="hint-count">(2)</span></button>
-    <button class="btn sound" id="sound-btn" onclick="toggleSound()">🔊</button>
+    <button class="btn scissors" id="scissors-btn" onclick="useScissors()">✂️ <span id="scissors-count">(1)</span></button>
+    <button class="btn settings" id="settings-btn" onclick="openSettings()" aria-label="Settings">⚙️</button>
   </div>
 </div>
+
+<div id="toast-region" role="region" aria-label="Notifications"></div>
+<div id="toast-live" class="sr-only" aria-live="polite"></div>
 
 <div id="win-screen" class="screen-overlay">
   <div id="stars-row"><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span></div>
   <h1 id="win-title">Untangled!</h1>
   <p id="win-msg">Solved in 0 moves</p>
-  <div id="win-chapter-banner" style="display:none; color:#feca57; font-family:'Fredoka One',cursive; font-size:16px; margin-bottom:15px; text-align:center;"></div>
-  <button class="btn" id="next-lvl-btn" onclick="nextLevel()" style="font-size:18px;padding:14px 40px;">Next Level ▶</button>
+  <div id="win-chapter-banner" style="display:none; color:#feca57; font-family:var(--font-display); font-weight:800; font-size:16px; margin-bottom:15px; text-align:center;"></div>
+  <div class="win-actions">
+    <button class="btn" id="next-lvl-btn" onclick="nextLevel()" style="font-size:18px;padding:14px 34px;">Next Level ▶</button>
+    <button class="btn double-stars" id="double-stars-btn" onclick="claimDoubleStars()" style="display:none;">🎬 Claim 2x Stars</button>
+    <button class="btn share" id="share-btn" onclick="shareWinScore()" style="display:none;">📤 Share</button>
+  </div>
   <button class="btn reset" id="retry-btn" onclick="resetLevel(); document.getElementById('win-screen').classList.remove('show');" style="display:none; font-size:18px;padding:14px 40px; margin-top:10px;">Retry</button>
 </div>
 
+<dialog id="settings-screen" closedby="any" aria-labelledby="settings-title">
+  <div class="settings-header">
+    <h1 id="settings-title">Settings</h1>
+    <button type="button" class="settings-close-x" onclick="closeSettings()" aria-label="Close settings">✕</button>
+  </div>
+  <div class="settings-list">
+    <div class="setting-row" onclick="toggleSetting('sfx')">
+      <div class="setting-info">
+        <span class="setting-label">🔊 Sound Effects</span>
+        <span class="setting-desc">Pin clicks, snaps &amp; victory chimes</span>
+      </div>
+      <button type="button" class="toggle-switch" id="toggle-sfx" role="switch" aria-checked="true" aria-label="Sound Effects" onclick="event.stopPropagation(); toggleSetting('sfx')"></button>
+    </div>
+    <div class="setting-row" onclick="toggleSetting('music')">
+      <div class="setting-info">
+        <span class="setting-label">🎵 Zen Ambient Music</span>
+        <span class="setting-desc">Soothing drone in Zen Mode</span>
+      </div>
+      <button type="button" class="toggle-switch" id="toggle-music" role="switch" aria-checked="true" aria-label="Zen Ambient Music" onclick="event.stopPropagation(); toggleSetting('music')"></button>
+    </div>
+    <div class="setting-row" onclick="toggleSetting('haptics')">
+      <div class="setting-info">
+        <span class="setting-label">📳 Haptic Vibration</span>
+        <span class="setting-desc">Tactile feedback on pin moves</span>
+      </div>
+      <button type="button" class="toggle-switch" id="toggle-haptics" role="switch" aria-checked="true" aria-label="Haptic Vibration" onclick="event.stopPropagation(); toggleSetting('haptics')"></button>
+    </div>
+    <div class="setting-row" onclick="toggleSetting('colorblind')">
+      <div class="setting-info">
+        <span class="setting-label">👁️ Colorblind Mode</span>
+        <span class="setting-desc">High-contrast colors &amp; numbered pins</span>
+      </div>
+      <button type="button" class="toggle-switch" id="toggle-colorblind" role="switch" aria-checked="false" aria-label="Colorblind Mode" onclick="event.stopPropagation(); toggleSetting('colorblind')"></button>
+    </div>
+  </div>
+  <button type="button" class="btn" onclick="closeSettings()" style="width:100%;font-size:16px;padding:12px 24px;">Done</button>
+</dialog>
+
 <div id="shop-screen" class="screen-overlay">
-  <h1>Shop</h1>
-  <p>Customize your nodes</p>
+  <div class="shop-header">
+    <h1>Shop</h1>
+    <div id="shop-stars">⭐ 0</div>
+  </div>
+  <div class="shop-tabs" role="tablist">
+    <button class="shop-tab active" data-tab="pins" onclick="switchShopTab('pins')">Pins</button>
+    <button class="shop-tab" data-tab="ropes" onclick="switchShopTab('ropes')">Ropes</button>
+    <button class="shop-tab" data-tab="boards" onclick="switchShopTab('boards')">Boards</button>
+  </div>
   <div class="shop-grid" id="shop-grid"></div>
-  <button class="btn" onclick="closeShop()" style="font-size:18px;padding:14px 40px;">Back</button>
+  <button class="btn" onclick="closeShop()" style="font-size:16px;padding:12px 38px;">Back</button>
 </div>
 
 <div id="levels-screen" class="screen-overlay">
@@ -142,10 +296,21 @@ canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
   <button class="btn" onclick="closeLevels()" style="font-size:16px;padding:12px 36px;">Back</button>
 </div>
 
+<dialog id="achievements-screen" class="screen-overlay" aria-labelledby="ach-modal-title" closedby="any">
+  <div class="ach-header">
+    <h1 id="ach-modal-title">Trophies</h1>
+    <div id="ach-summary">0 / 8</div>
+  </div>
+  <div class="ach-list" id="ach-list"></div>
+  <button class="btn" type="button" onclick="closeAchievements()" style="font-size:16px;padding:12px 38px;">Back</button>
+</dialog>
+
 <div id="start-screen" class="screen-overlay show">
   <div class="emoji-deco">🪢</div>
   <h1>Knot Twisted</h1>
   <p class="sub">1000+ PUZZLES • 20 CHAPTERS</p>
+  <div id="streak-pill">🔥 1 Day Streak</div>
+  <div id="streak-strip"></div>
   
   <div class="mode-grid">
     <button class="mode-btn mode-classic" onclick="startGame('classic')">CLASSIC (1000+)</button>
@@ -157,6 +322,8 @@ canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
   <div class="main-actions">
     <button class="action-btn" onclick="openShop()">🛒 Shop</button>
     <button class="action-btn" onclick="openLevels()">🗺️ 1000+ Levels</button>
+    <button class="action-btn" onclick="openAchievements()">🏆 Trophies</button>
+    <button class="action-btn" onclick="openSettings()">⚙️ Settings</button>
   </div>
 </div>
 
@@ -167,6 +334,76 @@ let totalStars = 0;
 let unlockedLevels = 1;
 let levelStars = {};
 let equippedSkin = 'default';
+let equippedRope = 'silk';
+let equippedBoardTheme = 'midnight';
+let currentShopTab = 'pins';
+
+// ==================== DAILY STREAK & ACHIEVEMENTS STATE ====================
+const STREAK_REWARDS = [5, 10, 15, 20, 25, 35, 50];
+let streakCount = 0;
+let lastPlayDate = '';
+let streakNewDay = false;
+
+const ACHIEVEMENTS = [
+  { id: 'first_untangle', icon: '🪢', title: 'First Untangle', desc: 'Solve Level 1', reward: 5 },
+  { id: 'combo_master', icon: '⚡', title: 'Combo Master', desc: 'Trigger 5 Double/Triple combos', reward: 15, statKey: 'combos', target: 5 },
+  { id: 'boss_slayer', icon: '👑', title: 'Boss Slayer', desc: 'Beat 3 Boss Levels', reward: 25, statKey: 'bossWins', target: 3 },
+  { id: 'sharp_mind', icon: '🧠', title: 'Sharp Mind', desc: 'Clear 10 levels without using Hints', reward: 20, statKey: 'noHintWins', target: 10 },
+  { id: 'chapter_champion', icon: '🏆', title: 'Chapter Champion', desc: 'Reach Level 51', reward: 30 },
+  { id: 'collector', icon: '🛍️', title: 'Collector', desc: 'Own 3 Shop items', reward: 15, statKey: 'ownedShop', target: 3 },
+  { id: 'speed_runner', icon: '⏱️', title: 'Speed Runner', desc: 'Win a Time Attack with >20s left', reward: 20 },
+  { id: 'zen_seeker', icon: '🧘', title: 'Zen Seeker', desc: 'Complete 5 Zen puzzles', reward: 15, statKey: 'zenWins', target: 5 }
+];
+let unlockedAchievements = {};
+let achStats = { combos: 0, bossWins: 0, noHintWins: 0, zenWins: 0 };
+let usedHintThisLevel = false;
+let lastWinEarnedStars = 0;
+let doubleStarsClaimed = false;
+let claimingDoubleStars = false;
+
+const PIN_SKINS = {
+  default: { name: 'Default Metallic', price: 0, owned: true },
+  crystal: { name: 'Crystal Gem', price: 15, owned: false },
+  crown:   { name: 'Gold Crown', price: 35, owned: false },
+  neon:    { name: 'Neon Core', price: 60, owned: false },
+  gear:    { name: 'Steampunk Gear', price: 90, owned: false },
+  alien:   { name: 'Alien Orb', price: 130, owned: false }
+};
+
+const ROPE_STYLES = {
+  silk:    { name: 'Braided Silk', price: 0, owned: true },
+  neon:    { name: 'Neon Laser Glow', price: 20, owned: false },
+  gold:    { name: 'Gold Chain Links', price: 45, owned: false },
+  rainbow: { name: 'Rainbow Yarn', price: 75, owned: false },
+  ember:   { name: 'Fire Ember', price: 110, owned: false }
+};
+
+const BOARD_THEMES = {
+  midnight: {
+    name: 'Midnight Neon',
+    price: 0,
+    owned: true,
+    swatch: 'linear-gradient(135deg, #1c1b3d 0%, #121028 60%, #667eea 140%)'
+  },
+  walnut: {
+    name: 'Walnut Wood',
+    price: 25,
+    owned: false,
+    swatch: 'linear-gradient(135deg, #4b2d18 0%, #2a170c 60%, #b8860b 140%)'
+  },
+  velvet: {
+    name: 'Royal Velvet',
+    price: 50,
+    owned: false,
+    swatch: 'linear-gradient(135deg, #0e3b31 0%, #071e22 70%, #d4af37 140%)'
+  },
+  titanium: {
+    name: 'Brushed Titanium',
+    price: 80,
+    owned: false,
+    swatch: 'linear-gradient(135deg, #5c6573 0%, #343a44 55%, #8b95a5 140%)'
+  }
+};
 let currentChapterView = 1;
 
 const CHAPTERS = [
@@ -192,15 +429,6 @@ const CHAPTERS = [
   { id: 20, name: "Grandmaster Knot", icon: "👑", color: "#ff7675" }
 ];
 
-let skins = {
-  'default': { icon: '⭕', price: 0, owned: true },
-  'gem': { icon: '💎', price: 10, owned: false },
-  'star': { icon: '⭐', price: 25, owned: false },
-  'heart': { icon: '❤️', price: 50, owned: false },
-  'fire': { icon: '🔥', price: 100, owned: false },
-  'alien': { icon: '👽', price: 150, owned: false }
-};
-
 function loadState() {
   try {
     totalStars = parseInt(localStorage.getItem('kt_stars')) || 0;
@@ -209,11 +437,41 @@ function loadState() {
     if(savedStars && typeof savedStars === 'object') {
       levelStars = savedStars;
     }
-    let savedSkins = JSON.parse(localStorage.getItem('kt_skins'));
-    if(savedSkins) {
-      for(let k in skins) if(savedSkins[k]) skins[k].owned = true;
+
+    // Pins ownership + legacy migration
+    let savedPins = JSON.parse(localStorage.getItem('kt_owned_pins') || localStorage.getItem('kt_skins'));
+    if(savedPins && typeof savedPins === 'object') {
+      const legacyMap = { gem: 'crystal', star: 'crown', heart: 'neon', fire: 'gear', alien: 'alien', default: 'default' };
+      for(let k in savedPins) {
+        if(!savedPins[k]) continue;
+        const target = PIN_SKINS[k] ? k : legacyMap[k];
+        if(target && PIN_SKINS[target]) PIN_SKINS[target].owned = true;
+      }
     }
-    equippedSkin = localStorage.getItem('kt_equipped') || 'default';
+    let savedPinEq = localStorage.getItem('kt_equipped_pin') || localStorage.getItem('kt_equipped') || 'default';
+    const legacyEqMap = { gem: 'crystal', star: 'crown', heart: 'neon', fire: 'gear' };
+    if(!PIN_SKINS[savedPinEq] && legacyEqMap[savedPinEq]) savedPinEq = legacyEqMap[savedPinEq];
+    equippedSkin = (PIN_SKINS[savedPinEq] && PIN_SKINS[savedPinEq].owned) ? savedPinEq : 'default';
+
+    // Ropes ownership
+    let savedRopes = JSON.parse(localStorage.getItem('kt_owned_ropes'));
+    if(savedRopes && typeof savedRopes === 'object') {
+      for(let k in ROPE_STYLES) if(savedRopes[k]) ROPE_STYLES[k].owned = true;
+    }
+    let savedRopeEq = localStorage.getItem('kt_equipped_rope') || 'silk';
+    equippedRope = (ROPE_STYLES[savedRopeEq] && ROPE_STYLES[savedRopeEq].owned) ? savedRopeEq : 'silk';
+
+    // Boards ownership
+    let savedBoards = JSON.parse(localStorage.getItem('kt_owned_boards'));
+    if(savedBoards && typeof savedBoards === 'object') {
+      for(let k in BOARD_THEMES) if(savedBoards[k]) BOARD_THEMES[k].owned = true;
+    }
+    let savedBoardEq = localStorage.getItem('kt_equipped_board') || localStorage.getItem('kt_board_theme') || 'midnight';
+    if(BOARD_THEMES[savedBoardEq] && !BOARD_THEMES[savedBoardEq].owned && localStorage.getItem('kt_board_theme') === savedBoardEq) {
+      BOARD_THEMES[savedBoardEq].owned = true;
+    }
+    equippedBoardTheme = (BOARD_THEMES[savedBoardEq] && BOARD_THEMES[savedBoardEq].owned) ? savedBoardEq : 'midnight';
+
     let pLvl = parseInt(localStorage.getItem('knotTwistedLevel'));
     if(pLvl && pLvl > unlockedLevels) unlockedLevels = pLvl; // legacy migration
     
@@ -222,8 +480,27 @@ function loadState() {
       let bridgeLvl = AndroidBridge.getSavedLevel();
       if(bridgeLvl > unlockedLevels) unlockedLevels = bridgeLvl;
     }
+
+    // Achievements
+    let savedAch = JSON.parse(localStorage.getItem('kt_achievements'));
+    if(savedAch && typeof savedAch === 'object') unlockedAchievements = savedAch;
+    let savedAchStats = JSON.parse(localStorage.getItem('kt_ach_stats'));
+    if(savedAchStats && typeof savedAchStats === 'object') {
+      achStats = Object.assign({ combos: 0, bossWins: 0, noHintWins: 0, zenWins: 0 }, savedAchStats);
+    }
+
+    // Streak
+    streakCount = parseInt(localStorage.getItem('kt_streak_count')) || 0;
+    lastPlayDate = localStorage.getItem('kt_last_play_date') || '';
+
+    // Player Settings
+    sfxEnabled = localStorage.getItem('kt_sfx') !== 'false';
+    musicEnabled = localStorage.getItem('kt_music') !== 'false';
+    hapticsEnabled = localStorage.getItem('kt_haptics') !== 'false';
+    colorblindMode = localStorage.getItem('kt_colorblind') === 'true';
   } catch(e) {}
   document.getElementById('total-stars').textContent = '⭐ ' + totalStars;
+  syncSettingsUI();
 }
 
 function saveState() {
@@ -231,19 +508,39 @@ function saveState() {
     localStorage.setItem('kt_stars', totalStars);
     localStorage.setItem('kt_unlocked', unlockedLevels);
     localStorage.setItem('kt_level_stars', JSON.stringify(levelStars));
-    let s = {}; for(let k in skins) s[k] = skins[k].owned;
-    localStorage.setItem('kt_skins', JSON.stringify(s));
-    localStorage.setItem('kt_equipped', equippedSkin);
+
+    let op = {}; for(let k in PIN_SKINS) op[k] = PIN_SKINS[k].owned;
+    localStorage.setItem('kt_owned_pins', JSON.stringify(op));
+    localStorage.setItem('kt_equipped_pin', equippedSkin);
+
+    let or = {}; for(let k in ROPE_STYLES) or[k] = ROPE_STYLES[k].owned;
+    localStorage.setItem('kt_owned_ropes', JSON.stringify(or));
+    localStorage.setItem('kt_equipped_rope', equippedRope);
+
+    let ob = {}; for(let k in BOARD_THEMES) ob[k] = BOARD_THEMES[k].owned;
+    localStorage.setItem('kt_owned_boards', JSON.stringify(ob));
+    localStorage.setItem('kt_equipped_board', equippedBoardTheme);
+    localStorage.setItem('kt_board_theme', equippedBoardTheme);
+    localStorage.setItem('kt_achievements', JSON.stringify(unlockedAchievements));
+    localStorage.setItem('kt_ach_stats', JSON.stringify(achStats));
+    if(streakCount > 0) localStorage.setItem('kt_streak_count', streakCount);
+    if(lastPlayDate) localStorage.setItem('kt_last_play_date', lastPlayDate);
+
     if(window.AndroidBridge) AndroidBridge.saveLevel(unlockedLevels);
   } catch(e) {}
   document.getElementById('total-stars').textContent = '⭐ ' + totalStars;
 }
 
 // ==================== SOUND & HAPTICS ====================
-let audioCtx=null,soundOn=true;
+let audioCtx=null;
+let sfxEnabled=true,musicEnabled=true,hapticsEnabled=true,colorblindMode=false;
+let lastWinShareText='';
+let comboStep=0,lastStretchSoundTime=0,zenDrone=null;
+const PENTATONIC_SCALE=[523,587,659,784,880,1047];
+
 function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
 function playTone(freq,dur,type='sine',vol=0.15){
-  if(!soundOn||!audioCtx)return;
+  if(!sfxEnabled||!audioCtx)return;
   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
   o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);
   g.gain.setValueAtTime(vol,audioCtx.currentTime);
@@ -252,14 +549,185 @@ function playTone(freq,dur,type='sine',vol=0.15){
 }
 function sndPickup(){playTone(520,0.08,'sine',0.12);playTone(660,0.08,'sine',0.08); hapticVibrate(15);}
 function sndDrop(){playTone(440,0.1,'triangle',0.1); hapticVibrate(10);}
-function sndUncross(){playTone(880,0.15,'sine',0.1);setTimeout(()=>playTone(1100,0.12,'sine',0.08),80); hapticVibrate(30);}
+function sndUncross(){
+  const idx = Math.min(PENTATONIC_SCALE.length - 1, comboStep);
+  const baseFreq = PENTATONIC_SCALE[idx];
+  playTone(baseFreq, 0.22, 'sine', 0.12);
+  setTimeout(()=>playTone(baseFreq * 1.5, 0.16, 'triangle', 0.055), 55);
+  comboStep = (comboStep + 1) % PENTATONIC_SCALE.length;
+  hapticVibrate(30);
+}
+function playStretchTick(stretchRatio){
+  if(!sfxEnabled||!audioCtx)return;
+  const now=performance.now();
+  if(now-lastStretchSoundTime<120)return;
+  lastStretchSoundTime=now;
+  const t=audioCtx.currentTime;
+  const intensity=Math.max(0,Math.min(1,(stretchRatio-1.25)/1.2));
+  const o=audioCtx.createOscillator();
+  const f=audioCtx.createBiquadFilter();
+  const g=audioCtx.createGain();
+  o.type='triangle';
+  o.frequency.setValueAtTime(220+intensity*260,t);
+  o.frequency.exponentialRampToValueAtTime(140+intensity*160,t+0.035);
+  f.type='bandpass';
+  f.frequency.setValueAtTime(550+intensity*600,t);
+  f.Q.setValueAtTime(3.2,t);
+  g.gain.setValueAtTime(0.012+intensity*0.02,t);
+  g.gain.exponentialRampToValueAtTime(0.0005,t+0.04);
+  o.connect(f);f.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+0.045);
+}
+function startZenDrone(){
+  if(!musicEnabled||!audioCtx||zenDrone||gameMode!=='zen')return;
+  const t=audioCtx.currentTime;
+  const master=audioCtx.createGain();
+  const filter=audioCtx.createBiquadFilter();
+  filter.type='lowpass';
+  filter.frequency.setValueAtTime(620,t);
+  master.gain.setValueAtTime(0.0001,t);
+  master.gain.linearRampToValueAtTime(0.045,t+1.6);
+  filter.connect(master);
+  master.connect(audioCtx.destination);
+  const freqs=[130.81,196.00,261.63,329.63];
+  const oscs=freqs.map((freq,idx)=>{
+    const o=audioCtx.createOscillator();
+    o.type='sine';
+    o.frequency.setValueAtTime(freq+(idx%2===0?0.35:-0.35),t);
+    const og=audioCtx.createGain();
+    og.gain.setValueAtTime(idx===0?0.4:0.2,t);
+    o.connect(og);og.connect(filter);
+    o.start(t);
+    return o;
+  });
+  zenDrone={oscs,master};
+}
+function stopZenDrone(){
+  if(!zenDrone||!audioCtx)return;
+  const {oscs,master}=zenDrone;
+  zenDrone=null;
+  const t=audioCtx.currentTime;
+  try{
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(Math.max(0.0001,master.gain.value),t);
+    master.gain.linearRampToValueAtTime(0.0001,t+0.55);
+    setTimeout(()=>{
+      oscs.forEach(o=>{try{o.stop();o.disconnect();}catch(e){}});
+      try{master.disconnect();}catch(e){}
+    },600);
+  }catch(e){}
+}
 function sndHint(){playTone(600,0.1,'sine',0.1);setTimeout(()=>playTone(750,0.1,'sine',0.1),100);setTimeout(()=>playTone(900,0.15,'sine',0.1),200);}
 function sndWin(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,0.25,'sine',0.12),i*120)); hapticVibrate(100);}
 function sndClick(){playTone(700,0.05,'square',0.06); hapticVibrate(10);}
 function sndReset(){playTone(400,0.12,'sawtooth',0.06);setTimeout(()=>playTone(300,0.15,'sawtooth',0.06),80);}
-function toggleSound(){initAudio();soundOn=!soundOn;document.getElementById('sound-btn').textContent=soundOn?'🔊':'🔇';if(soundOn)sndClick();}
+function sndPegClack(){
+  if(sfxEnabled&&audioCtx){
+    const t=audioCtx.currentTime;
+    const o1=audioCtx.createOscillator(),g1=audioCtx.createGain();
+    o1.type='triangle';
+    o1.frequency.setValueAtTime(260,t);
+    o1.frequency.exponentialRampToValueAtTime(95,t+0.045);
+    g1.gain.setValueAtTime(0.2,t);
+    g1.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+    o1.connect(g1);g1.connect(audioCtx.destination);o1.start(t);o1.stop(t+0.055);
+    const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+    o2.type='square';
+    o2.frequency.setValueAtTime(1250,t);
+    o2.frequency.exponentialRampToValueAtTime(520,t+0.02);
+    g2.gain.setValueAtTime(0.08,t);
+    g2.gain.exponentialRampToValueAtTime(0.001,t+0.025);
+    o2.connect(g2);g2.connect(audioCtx.destination);o2.start(t);o2.stop(t+0.03);
+  }
+  hapticVibrate(20);
+}
+function sndSnip(){
+  if(sfxEnabled&&audioCtx){
+    const t=audioCtx.currentTime;
+    [0,0.045].forEach((delay,idx)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(idx===0?1700:1350,t+delay);
+      o.frequency.exponentialRampToValueAtTime(380,t+delay+0.045);
+      g.gain.setValueAtTime(0.11,t+delay);
+      g.gain.exponentialRampToValueAtTime(0.001,t+delay+0.05);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t+delay);o.stop(t+delay+0.055);
+    });
+  }
+  hapticVibrate(25);
+}
+function syncSettingsUI(){
+  const map={sfx:sfxEnabled,music:musicEnabled,haptics:hapticsEnabled,colorblind:colorblindMode};
+  for(const k in map){
+    const btn=document.getElementById('toggle-'+k);
+    if(btn) btn.setAttribute('aria-checked', map[k] ? 'true' : 'false');
+  }
+}
+function openSettings(){
+  initAudio(); sndClick();
+  syncSettingsUI();
+  const dlg=document.getElementById('settings-screen');
+  if(dlg && !dlg.open) dlg.showModal();
+}
+function closeSettings(){
+  initAudio(); sndClick();
+  const dlg=document.getElementById('settings-screen');
+  if(dlg && dlg.open) dlg.close();
+}
+function applyColorblindPaletteToBoard(){
+  if(!nodes.length) return;
+  const pal=getActivePalette();
+  for(let i=0;i<nodes.length;i++){
+    nodes[i].color=pal[nodes[i].id % pal.length];
+  }
+  for(let i=0;i<edges.length;i++){
+    const [a,b]=edges[i];
+    edges[i][2]=pal[(a+b)%pal.length];
+  }
+  draw();
+}
+function toggleSetting(key){
+  initAudio();
+  if(key==='sfx'){
+    sfxEnabled=!sfxEnabled;
+    try{localStorage.setItem('kt_sfx', sfxEnabled ? 'true' : 'false');}catch(e){}
+    if(sfxEnabled) sndClick();
+  }else if(key==='music'){
+    musicEnabled=!musicEnabled;
+    try{localStorage.setItem('kt_music', musicEnabled ? 'true' : 'false');}catch(e){}
+    sndClick();
+    if(musicEnabled){
+      if(gameMode==='zen'&&!document.getElementById('start-screen').classList.contains('show')) startZenDrone();
+    }else{
+      stopZenDrone();
+    }
+  }else if(key==='haptics'){
+    hapticsEnabled=!hapticsEnabled;
+    try{localStorage.setItem('kt_haptics', hapticsEnabled ? 'true' : 'false');}catch(e){}
+    sndClick();
+  }else if(key==='colorblind'){
+    colorblindMode=!colorblindMode;
+    try{localStorage.setItem('kt_colorblind', colorblindMode ? 'true' : 'false');}catch(e){}
+    sndClick();
+    applyColorblindPaletteToBoard();
+  }
+  syncSettingsUI();
+}
+(function initDialogLightDismissFallback(){
+  if('closedBy' in HTMLDialogElement.prototype) return;
+  const outside=(e,dlg)=>{
+    const r=dlg.getBoundingClientRect();
+    return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+  };
+  for(const dlg of document.querySelectorAll('dialog[closedby="any"]')){
+    let pressedOutside=false;
+    dlg.addEventListener('pointerdown',(e)=>{pressedOutside=outside(e,dlg);});
+    dlg.addEventListener('pointerup',(e)=>{if(pressedOutside&&outside(e,dlg))dlg.close();});
+  }
+})();
 
 function hapticVibrate(ms) {
+    if(!hapticsEnabled) return;
     if(window.AndroidBridge && window.AndroidBridge.vibrate) {
         window.AndroidBridge.vibrate(ms);
     } else if(navigator.vibrate) {
@@ -282,8 +750,51 @@ function launchConfetti(){confetti=[];confettiActive=true;const cols=['#ff6b6b',
 function updateConfetti(){if(!confettiActive)return;cctx.clearRect(0,0,W,H);let alive=0;for(const c of confetti){c.x+=c.vx;c.y+=c.vy;c.vy+=0.18;c.rot+=c.rotSpeed;c.vx*=0.99;c.alpha-=0.005;if(c.alpha<=0)continue;alive++;cctx.save();cctx.globalAlpha=Math.max(0,c.alpha);cctx.translate(c.x,c.y);cctx.rotate(c.rot*Math.PI/180);cctx.fillStyle=c.color;if(c.shape==='rect')cctx.fillRect(-c.r/2,-c.r*1.5,c.r,c.r*3);else{cctx.beginPath();cctx.arc(0,0,c.r,0,Math.PI*2);cctx.fill();}cctx.restore();}if(alive===0){confettiActive=false;cctx.clearRect(0,0,W,H);}}
 
 let bgStars=[];
-function initBgStars(){bgStars=[];for(let i=0;i<40;i++)bgStars.push({x:Math.random()*W,y:Math.random()*H,r:0.5+Math.random()*1.5,ts:0.5+Math.random()*2,ph:Math.random()*Math.PI*2});}
-function drawBgStars(t){for(const s of bgStars){const a=0.2+0.3*Math.sin(t*s.ts+s.ph);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();}}
+let bgBokeh=[];
+function hexToRgba(hex, alpha) {
+  const num = parseInt((hex || '#667eea').replace('#', ''), 16);
+  const r = (num >> 16) & 0xFF;
+  const g = (num >> 8) & 0xFF;
+  const b = num & 0xFF;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+function initBgStars(){
+  bgStars=[];
+  for(let i=0;i<40;i++) bgStars.push({x:Math.random()*W,y:Math.random()*H,r:0.5+Math.random()*1.5,ts:0.5+Math.random()*2,ph:Math.random()*Math.PI*2});
+  bgBokeh=[];
+  for(let i=0;i<30;i++) bgBokeh.push({
+    x:Math.random()*W,
+    y:Math.random()*H,
+    r:2.5+Math.random()*6.5,
+    vx:(Math.random()-0.5)*10,
+    vy:-(3+Math.random()*8),
+    ts:0.35+Math.random()*0.9,
+    ph:Math.random()*Math.PI*2,
+    baseA:0.06+Math.random()*0.11
+  });
+}
+function drawBgStars(t){
+  for(const s of bgStars){
+    const a=0.2+0.3*Math.sin(t*s.ts+s.ph);
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();
+  }
+  const chColor = getChapterInfo(getChapterForLevel(level)).color;
+  const w = W || 1, h = H || 1;
+  for(const m of bgBokeh){
+    const mx = (((m.x + t * m.vx) % w) + w) % w;
+    const my = (((m.y + t * m.vy) % h) + h) % h;
+    const a = m.baseA * (0.65 + 0.35 * Math.sin(t * m.ts + m.ph));
+    ctx.beginPath();
+    ctx.arc(mx, my, m.r * 1.9, 0, Math.PI * 2);
+    ctx.fillStyle = hexToRgba(chColor, (a * 0.32).toFixed(3));
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+    ctx.fillStyle = hexToRgba(chColor, a.toFixed(3));
+    ctx.fill();
+  }
+}
 
 // ==================== GAME ENGINE ====================
 const canvas=document.getElementById('game');
@@ -291,10 +802,18 @@ const ctx=canvas.getContext('2d');
 let W,H,dpr;
 let nodes=[],edges=[],solvedPositions=[],currentShape='circle';
 let dragNode=null,dragTargetX=0,dragTargetY=0,untangleBounce=0,moves=0,level=1,solved=false,hintsLeft=2,hintNode=null;
-let prevCrossings=0,nodeScales={};
+let prevCrossings=0,prevCrossingPoints=[],nodeScales={},dropSprings={};
 let gameTime=0,lastFrame=0,previewUntil=0;
 let timeRemaining = 0;
+let undoStack=[],undoAnimating=false;
+let floatingPopups=[],solveSparks=[],flyingStars=[];
+let isBossLevel=false,maxMoves=0;
+let boardSlots=[],isPegSlotLevel=false,pegSnapAnim=null;
+let cutEdges=[],scissorsLeft=1,pendingAdReward='hint',snipFlash=null;
+let tutorialDone=false,tutorialNodeIdx=-1,tutorialFade=1,tutorialDismissing=false,tutorialStartTime=0;
 const COLORS=['#ff6b6b','#feca57','#48dbfb','#ff9ff3','#1dd1a1','#f368e0','#ff9f43','#54a0ff','#5f27cd','#01a3a4','#ee5a24','#c44569','#6c5ce7','#00cec9','#e17055','#fdcb6e'];
+const COLORBLIND_COLORS=['#0072B2','#E69F00','#009E73','#CC79A7','#56B4E9','#D55E00','#F0E442','#FFFFFF','#4B0082','#FF6E54','#2EC4B6','#FF9F1C','#A8DADC','#E71D36','#B5E48C','#C77DFF'];
+function getActivePalette(){return colorblindMode?COLORBLIND_COLORS:COLORS;}
 
 function polyPt(verts,t){const p=t*verts.length;const i=Math.floor(p)%verts.length,f=p-i;const a=verts[i],b=verts[(i+1)%verts.length];return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f};}
 const SHAPES={
@@ -402,6 +921,14 @@ function generateLevelData(lvl){
 }
 
 let cachedCrossCount=0,cachedEdgeCrossed=[],cachedCrossingPoints=[],crossingsDirty=true;
+const ROPE_SEGMENTS=8;
+const ROPE_GRAVITY=120;
+const ROPE_DAMPING=0.92;
+const ROPE_ITERS=5;
+let ropes=[],ropeDrawOrder=[],ropeZRank=[];
+let dragVx=0,dragVy=0;
+const _spineOut={x:0,y:0,tx:1,ty:0};
+const _crossShadowPt={x:0,y:0};
 function markCrossingsDirty(){crossingsDirty=true;}
 function recalcCrossings(){
   if(!crossingsDirty)return;
@@ -410,9 +937,11 @@ function recalcCrossings(){
   cachedEdgeCrossed=new Array(edges.length).fill(false);
   cachedCrossingPoints=[];
   for(let i=0;i<edges.length;i++){
+    if(cutEdges[i])continue;
     const[a1,b1]=edges[i];
     const ax1=nodes[a1].x,ay1=nodes[a1].y,bx1=nodes[b1].x,by1=nodes[b1].y;
     for(let j=i+1;j<edges.length;j++){
+      if(cutEdges[j])continue;
       const[a2,b2]=edges[j];
       if(a1===a2||a1===b2||b1===a2||b1===b2)continue;
       if(segIntersect(ax1,ay1,bx1,by1,nodes[a2].x,nodes[a2].y,nodes[b2].x,nodes[b2].y)){
@@ -420,7 +949,7 @@ function recalcCrossings(){
         cachedEdgeCrossed[i]=true;
         cachedEdgeCrossed[j]=true;
         const pt=getSegIntersectionPt(ax1,ay1,bx1,by1,nodes[a2].x,nodes[a2].y,nodes[b2].x,nodes[b2].y);
-        if(pt)cachedCrossingPoints.push(pt);
+        if(pt){pt.e1=i;pt.e2=j;cachedCrossingPoints.push(pt);}
       }
     }
   }
@@ -445,13 +974,14 @@ function buildLevel(lvl){
       else if(ch >= 2) fixedProb=0.10;
   }
   
+  const pal=getActivePalette();
   for(let i=0;i<n;i++){
     const p=shapeFn(i/n);
     const sx=cx+p.x*scale,sy=cy+p.y*scale;
     solvedPos.push({x:sx,y:sy});
     let isFixed=false;
     if(fixedProb > 0 && rng() < fixedProb) isFixed=true;
-    pts.push({x:sx,y:sy,r:nodeR,color:COLORS[i%COLORS.length],id:i,isFixed:isFixed});
+    pts.push({x:sx,y:sy,r:nodeR,color:pal[i%pal.length],id:i,isFixed:isFixed,lift:0,vx:0,vy:0});
   }
   
   const fixedCount=pts.filter(p=>p.isFixed).length;
@@ -470,37 +1000,123 @@ function buildLevel(lvl){
   const edgeList=[],edgeSet=new Set();
   for(const[a,b]of edgeDefs){
     const key=Math.min(a,b)+'-'+Math.max(a,b);
-    if(!edgeSet.has(key)&&a<n&&b<n){edgeSet.add(key);edgeList.push([a,b,COLORS[(a+b)%COLORS.length]]);}
+    if(!edgeSet.has(key)&&a<n&&b<n){edgeSet.add(key);edgeList.push([a,b,pal[(a+b)%pal.length]]);}
   }
   const margin=50,topM=95,botM=115;
   nodes=pts;edges=edgeList;
+  cutEdges=new Array(edgeList.length).fill(false);
+  const pegMode=(lvl>=5 && lvl%5===0 && !(gameMode==='classic' && lvl%10===0));
+  const generatedSlots=[];
+  if(pegMode){
+    for(const sp of solvedPos) generatedSlots.push({x:sp.x,y:sp.y});
+    const minSlotDist=Math.max(nodeR*2.8,42);
+    const padX=margin,padTop=topM,padBot=botM;
+    let extraAdded=0,slotAtt=0;
+    while(extraAdded<4 && slotAtt<400){
+      const sx=padX+rng()*(W-padX*2);
+      const sy=padTop+rng()*(H-padTop-padBot);
+      const threshold=slotAtt>250?minSlotDist*0.65:minSlotDist;
+      const tooClose=generatedSlots.some(s=>Math.hypot(s.x-sx,s.y-sy)<threshold);
+      if(!tooClose){
+        generatedSlots.push({x:sx,y:sy});
+        extraAdded++;
+      }
+      slotAtt++;
+    }
+    while(generatedSlots.length<n+4){
+      generatedSlots.push({x:padX+rng()*(W-padX*2),y:padTop+rng()*(H-padTop-padBot)});
+    }
+  }
+
+  const hasTwins=(!pegMode && ch>=3 && gameMode!=='zen' && (lvl%3===0 || lvl%5===2));
+  let twinA=-1,twinB=-1;
+  if(hasTwins){
+    const freeIndices=[];
+    for(let i=0;i<pts.length;i++) if(!pts[i].isFixed) freeIndices.push(i);
+    if(freeIndices.length>=4){
+      const idxA=Math.floor(rng()*freeIndices.length);
+      twinA=freeIndices.splice(idxA,1)[0];
+      const idxB=Math.floor(rng()*freeIndices.length);
+      twinB=freeIndices[idxB];
+      pts[twinA].twinId=twinB;
+      pts[twinB].twinId=twinA;
+    }
+  }
+
   let att=0;
-  do{for(let i=0;i<pts.length;i++){pts[i].x=margin+rng()*(W-margin*2);pts[i].y=topM+rng()*(H-topM-botM);}att++;}
+  do{
+    if(pegMode){
+      const slotOrder=generatedSlots.map((_,idx)=>idx);
+      for(let i=slotOrder.length-1;i>0;i--){
+        const j=Math.floor(rng()*(i+1));
+        [slotOrder[i],slotOrder[j]]=[slotOrder[j],slotOrder[i]];
+      }
+      for(let i=0;i<pts.length;i++){
+        const sl=generatedSlots[slotOrder[i]];
+        pts[i].x=sl.x;pts[i].y=sl.y;
+      }
+    } else {
+      for(let i=0;i<pts.length;i++){
+        if(i===twinA || i===twinB) continue;
+        pts[i].x=margin+rng()*(W-margin*2);
+        pts[i].y=topM+rng()*(H-topM-botM);
+      }
+      if(twinA!==-1 && twinB!==-1){
+        const midX=(solvedPos[twinA].x+solvedPos[twinB].x)/2;
+        const midY=(solvedPos[twinA].y+solvedPos[twinB].y)/2;
+        const maxOx=Math.max(20,Math.min(midX-margin,(W-margin)-midX));
+        const maxOy=Math.max(20,Math.min(midY-topM,(H-botM)-midY));
+        const ox=(rng()*2-1)*maxOx;
+        const oy=(rng()*2-1)*maxOy;
+        pts[twinA].x=midX+ox;pts[twinA].y=midY+oy;
+        pts[twinB].x=midX-ox;pts[twinB].y=midY-oy;
+      }
+    }
+    att++;
+    markCrossingsDirty();
+  }
   while(countCrossings()===0&&att<40);
-  if(countCrossings()===0){for(let i=0;i<Math.floor(n/2);i++){const j=n-1-i;[pts[i].x,pts[j].x]=[pts[j].x,pts[i].x];[pts[i].y,pts[j].y]=[pts[j].y,pts[i].y];}}
-  return{nodes:pts,edges:edgeList,solvedPositions:solvedPos};
+  if(countCrossings()===0){
+    for(let i=0;i<Math.floor(n/2);i++){
+      const j=n-1-i;
+      if(i===twinA||i===twinB||j===twinA||j===twinB) continue;
+      [pts[i].x,pts[j].x]=[pts[j].x,pts[i].x];
+      [pts[i].y,pts[j].y]=[pts[j].y,pts[i].y];
+    }
+    markCrossingsDirty();
+  }
+  return{nodes:pts,edges:edgeList,solvedPositions:solvedPos,boardSlots:generatedSlots,pegMode};
 }
 
-function useHint(){
-  if(solved)return;
-  if(hintsLeft<=0){
-    if(window.AndroidBridge){AndroidBridge.requestAdForHint();}
-    return;
-  }
-  initAudio();sndHint();
+function findBestHintNode(){
   let bestNode=-1,bestReduction=-1;const cur=countCrossings();
   for(let i=0;i<nodes.length;i++){
     if(nodes[i].isFixed) continue;
     const ox=nodes[i].x,oy=nodes[i].y;
     nodes[i].x=solvedPositions[i].x;nodes[i].y=solvedPositions[i].y;
+    markCrossingsDirty();
     const nc=countCrossings();nodes[i].x=ox;nodes[i].y=oy;
+    markCrossingsDirty();
     const red=cur-nc,dist=Math.hypot(ox-solvedPositions[i].x,oy-solvedPositions[i].y);
     if(red>bestReduction||(red===bestReduction&&dist>30)){bestReduction=red;bestNode=i;}
   }
   if(bestNode===-1){
-      for(let i=0;i<nodes.length;i++) if(!nodes[i].isFixed) {bestNode=i; break;}
+    for(let i=0;i<nodes.length;i++) if(!nodes[i].isFixed) {bestNode=i; break;}
   }
+  return bestNode;
+}
+
+function useHint(){
+  if(solved)return;
+  if(hintsLeft<=0){
+    pendingAdReward='hint';
+    if(window.AndroidBridge){AndroidBridge.requestAdForHint();}
+    return;
+  }
+  initAudio();sndHint();
+  const bestNode=findBestHintNode();
   if(bestNode!==-1){
+      usedHintThisLevel = true;
       hintsLeft--;updateHintUI();animateHint(bestNode);
   }
 }
@@ -508,38 +1124,426 @@ function useHint(){
 function animateHint(ni){
   const node=nodes[ni],tx=solvedPositions[ni].x,ty=solvedPositions[ni].y;
   const sx=node.x,sy=node.y,dur=500,st=performance.now();hintNode=ni;
+  const twin=node.twinId!=null?nodes[node.twinId]:null;
+  const twinSx=twin?twin.x:0,twinSy=twin?twin.y:0;
+  prevCrossingPoints=cachedCrossingPoints.map(p=>({x:p.x,y:p.y}));
   function step(now){
     const t=Math.min(1,(now-st)/dur),e=t<0.5?2*t*t:-1+(4-2*t)*t;
-    node.x=sx+(tx-sx)*e;node.y=sy+(ty-sy)*e;markCrossingsDirty();
+    const nx=sx+(tx-sx)*e,ny=sy+(ty-sy)*e;
+    const dx=nx-node.x,dy=ny-node.y;
+    node.x=nx;node.y=ny;
+    if(twin){twin.x=twinSx-(nx-sx);twin.y=twinSy-(ny-sy);}
+    markCrossingsDirty();
     if(Math.random()>0.5)spawnParticles(node.x,node.y,node.color,2);
     if(t<1)requestAnimationFrame(step);
-    else{hintNode=null;if(gameMode!=='zen') moves++;spawnRingParticles(node.x,node.y,node.color);updateMovesUI();checkWin();}
+    else{hintNode=null;if(gameMode!=='zen') moves++;if(level===1 && !tutorialDone && moves>=1) dismissTutorial();spawnRingParticles(node.x,node.y,node.color);updateMovesUI();checkWin(node);}
   }
   requestAnimationFrame(step);
 }
 function updateHintUI(){
   document.getElementById('hint-count').textContent=hintsLeft>0?'('+hintsLeft+')':'🎬';
-  document.getElementById('hint-btn').disabled=false;
+  document.getElementById('hint-btn').disabled=(gameMode==='timeattack');
 }
-function grantBonusHint(){hintsLeft++;updateHintUI();initAudio();sndHint();useHint();}
-function onAdNotAvailable(){initAudio();playTone(300,0.15,'sawtooth',0.08);}
-function updateMovesUI(){
-    if(gameMode === 'zen'){
-        document.getElementById('moves-badge').textContent = 'Relax';
+function updateScissorsUI(){
+  const btn=document.getElementById('scissors-btn');
+  const cnt=document.getElementById('scissors-count');
+  if(!btn||!cnt) return;
+  if(scissorsLeft>0) cnt.textContent='('+scissorsLeft+')';
+  else if(totalStars>=3) cnt.textContent='3⭐';
+  else cnt.textContent=window.AndroidBridge?'🎬':'3⭐';
+  btn.disabled=(solved || countCrossings()===0 || gameMode==='timeattack');
+}
+function useScissors(){
+  if(solved || snipFlash || gameMode==='timeattack') return;
+  if(countCrossings()===0) return;
+  initAudio();
+  if(scissorsLeft<=0){
+    if(totalStars>=3){
+      totalStars-=3;
+      saveState();
+      spawnComboPopup(W/2,H-120,'-3 ⭐','#ff7675');
+    } else if(window.AndroidBridge){
+      pendingAdReward='scissors';
+      AndroidBridge.requestAdForHint();
+      return;
     } else {
-        document.getElementById('moves-badge').textContent='Moves: '+moves;
+      playTone(300,0.15,'sawtooth',0.08);
+      spawnComboPopup(W/2,H-120,'Need 3 ⭐','#ff7675');
+      return;
     }
-    document.getElementById('moves-badge').style.animation='none';
-    requestAnimationFrame(()=>document.getElementById('moves-badge').style.animation='badgeBump 0.25s ease');
+  } else {
+    scissorsLeft--;
+  }
+  const edgeCrossCounts=new Array(edges.length).fill(0);
+  for(let i=0;i<edges.length;i++){
+    if(cutEdges[i]) continue;
+    const[a1,b1]=edges[i];
+    for(let j=i+1;j<edges.length;j++){
+      if(cutEdges[j]) continue;
+      const[a2,b2]=edges[j];
+      if(a1===a2||a1===b2||b1===a2||b1===b2) continue;
+      if(segIntersect(nodes[a1].x,nodes[a1].y,nodes[b1].x,nodes[b1].y,nodes[a2].x,nodes[a2].y,nodes[b2].x,nodes[b2].y)){
+        edgeCrossCounts[i]++;
+        edgeCrossCounts[j]++;
+      }
+    }
+  }
+  let bestEdge=-1,maxC=0;
+  for(let i=0;i<edges.length;i++){
+    if(!cutEdges[i] && edgeCrossCounts[i]>maxC){
+      maxC=edgeCrossCounts[i];
+      bestEdge=i;
+    }
+  }
+  if(bestEdge===-1) return;
+  updateScissorsUI();
+  snipFlash={edgeIdx:bestEdge,t:0,dur:0.22};
+  playTone(880,0.06,'sine',0.09);
+}
+function completeSnip(edgeIdx){
+  if(edgeIdx<0 || edgeIdx>=edges.length || cutEdges[edgeIdx]) return;
+  cutEdges[edgeIdx]=true;
+  sndSnip();
+  const[a,b]=edges[edgeIdx];
+  const na=nodes[a],nb=nodes[b];
+  const mx=(na.x+nb.x)/2,my=(na.y+nb.y)/2;
+  for(let t=0.2;t<=0.8;t+=0.2){
+    spawnParticles(na.x+(nb.x-na.x)*t,na.y+(nb.y-na.y)*t,'#ff7675',4);
+  }
+  spawnRingParticles(mx,my,'#feca57');
+  spawnComboPopup(mx,my-18,'SNIP! ✂️','#ff7675');
+  markCrossingsDirty();
+  updateScissorsUI();
+  checkWin(null);
+}
+function dismissTutorial(){
+  if(tutorialDone && !tutorialDismissing) return;
+  tutorialDone=true;
+  tutorialDismissing=true;
+  try{localStorage.setItem('kt_tutorial_done','1');}catch(e){}
+  const banner=document.getElementById('tutorial-banner');
+  if(banner) banner.classList.remove('show');
+}
+function grantBonusHint(){
+  initAudio();sndHint();
+  if(pendingAdReward==='scissors'){
+    pendingAdReward='hint';
+    scissorsLeft++;
+    updateScissorsUI();
+    useScissors();
+  } else {
+    hintsLeft++;
+    updateHintUI();
+    useHint();
+  }
+}
+function grantDoubleStars(){
+  if(doubleStarsClaimed || lastWinEarnedStars <= 0) return;
+  doubleStarsClaimed = true;
+  claimingDoubleStars = false;
+  totalStars += lastWinEarnedStars;
+  saveState();
+  initAudio(); sndWin(); launchConfetti();
+  const btn = document.getElementById('double-stars-btn');
+  if(btn) {
+    btn.disabled = true;
+    btn.textContent = `✅ +${lastWinEarnedStars} ⭐ Claimed!`;
+  }
+}
+function onAdNotAvailable(){
+  initAudio();playTone(300,0.15,'sawtooth',0.08);
+  if(claimingDoubleStars) {
+    claimingDoubleStars = false;
+    const btn = document.getElementById('double-stars-btn');
+    if(btn) {
+      btn.disabled = false;
+      btn.style.display = 'none';
+    }
+  }
+}
+function updateMovesUI(){
+    const mb=document.getElementById('moves-badge');
+    if(gameMode === 'zen'){
+        mb.textContent = 'Relax';
+        mb.classList.remove('warn');
+    } else if(isBossLevel){
+        mb.textContent='Moves: '+moves+' / '+maxMoves;
+        if(moves>=maxMoves-2) mb.classList.add('warn');
+        else mb.classList.remove('warn');
+    } else {
+        mb.textContent='Moves: '+moves;
+        mb.classList.remove('warn');
+    }
+    mb.style.animation='none';
+    requestAnimationFrame(()=>mb.style.animation='badgeBump 0.25s ease');
+}
+function updateUndoUI(){
+  const btn=document.getElementById('undo-btn');
+  if(btn) btn.disabled=(undoStack.length===0 || solved);
+}
+function undoMove(){
+  if(solved || undoAnimating || undoStack.length===0) return;
+  initAudio();sndClick();
+  const snap=undoStack.pop();
+  updateUndoUI();
+  const node=nodes[snap.nodeId];
+  if(!node) return;
+  const twin=snap.twinId!=null?nodes[snap.twinId]:null;
+  const sx=node.x,sy=node.y,tx=snap.x,ty=snap.y;
+  const twinSx=twin?twin.x:0,twinSy=twin?twin.y:0,twinTx=snap.twinX,twinTy=snap.twinY;
+  const dur=260,st=performance.now();
+  undoAnimating=true;
+  if(gameMode!=='zen') moves=Math.max(0,moves-1);
+  updateMovesUI();
+  function step(now){
+    const t=Math.min(1,(now-st)/dur),e=1-Math.pow(1-t,3);
+    node.x=sx+(tx-sx)*e;node.y=sy+(ty-sy)*e;
+    if(twin && twinTx!=null){twin.x=twinSx+(twinTx-twinSx)*e;twin.y=twinSy+(twinTy-twinSy)*e;}
+    markCrossingsDirty();
+    if(t<1) requestAnimationFrame(step);
+    else{
+      undoAnimating=false;
+      prevCrossings=countCrossings();
+      prevCrossingPoints=cachedCrossingPoints.map(p=>({x:p.x,y:p.y}));
+      updateUndoUI();
+    }
+  }
+  requestAnimationFrame(step);
 }
 
-function getQuadCP(ax,ay,bx,by,extraSag){const len=Math.hypot(bx-ax,by-ay);const sag=Math.min(len*0.1,26)+(extraSag||0);const bounce=untangleBounce>0?untangleBounce*(1-untangleBounce)*160:0;return{x:(ax+bx)/2,y:(ay+by)/2+sag+bounce};}
-function quadBezierPt(ax,ay,cpx,cpy,bx,by,t){const mt=1-t;return{x:mt*mt*ax+2*mt*t*cpx+t*t*bx,y:mt*mt*ay+2*mt*t*cpy+t*t*by};}
+function initRopes() {
+  ropes = new Array(edges.length);
+  ropeDrawOrder = new Array(edges.length);
+  ropeZRank = new Array(edges.length);
+  for (let i = 0; i < edges.length; i++) {
+    const [a, b] = edges[i];
+    const na = nodes[a], nb = nodes[b];
+    const initialDist = Math.hypot(nb.x - na.x, nb.y - na.y);
+    const restDist = Math.max(60, initialDist);
+    const restLen = restDist / ROPE_SEGMENTS;
+    const pts = new Array(ROPE_SEGMENTS + 1);
+    for (let k = 0; k <= ROPE_SEGMENTS; k++) {
+      const t = k / ROPE_SEGMENTS;
+      const px = na.x + (nb.x - na.x) * t;
+      const py = na.y + (nb.y - na.y) * t;
+      pts[k] = { x: px, y: py, ox: px, oy: py };
+    }
+    ropes[i] = { a, b, restDist, restLen, pts, zOrder: i };
+    ropeDrawOrder[i] = i;
+    ropeZRank[i] = i;
+  }
+}
+
+function snapRopesToPoint(cx, cy) {
+  for (let i = 0; i < ropes.length; i++) {
+    const pts = ropes[i].pts;
+    for (let k = 0; k <= ROPE_SEGMENTS; k++) {
+      pts[k].x = cx; pts[k].y = cy;
+      pts[k].ox = cx; pts[k].oy = cy;
+    }
+  }
+}
+
+let winRippleStart = 0;
+function updateRopes(dt) {
+  if (!ropes.length || !nodes.length || dt <= 0) return;
+  const gDt2 = ROPE_GRAVITY * dt * dt;
+  const dragId = dragNode ? dragNode.id : -1;
+  const pushRadius = dragNode ? dragNode.r + 14 : 0;
+  const pushRadiusSq = pushRadius * pushRadius;
+  const bounceWave = untangleBounce > 0 ? untangleBounce * (1 - untangleBounce) * 18 : 0;
+  const minY = 74, maxY = H - 84;
+  const snapTaut = solved && winRippleStart > 0;
+
+  for (let i = 0; i < ropes.length; i++) {
+    if (cutEdges[i]) continue;
+    const r = ropes[i];
+    const pts = r.pts;
+    const na = nodes[r.a], nb = nodes[r.b];
+
+    pts[0].x = na.x; pts[0].y = na.y; pts[0].ox = na.x; pts[0].oy = na.y;
+    pts[ROPE_SEGMENTS].x = nb.x; pts[ROPE_SEGMENTS].y = nb.y;
+    pts[ROPE_SEGMENTS].ox = nb.x; pts[ROPE_SEGMENTS].oy = nb.y;
+
+    const isDragA = r.a === dragId;
+    const isDragB = r.b === dragId;
+
+    for (let k = 1; k < ROPE_SEGMENTS; k++) {
+      const p = pts[k];
+      let vx = (p.x - p.ox) * ROPE_DAMPING;
+      let vy = (p.y - p.oy) * ROPE_DAMPING;
+
+      if (isDragA || isDragB) {
+        const w = (isDragA ? (ROPE_SEGMENTS - k) : k) / ROPE_SEGMENTS;
+        vx += dragVx * w * 0.16;
+        vy += dragVy * w * 0.16;
+      } else if (dragNode && !snapTaut) {
+        const rdx = p.x - dragNode.x;
+        const rdy = p.y - dragNode.y;
+        const distSq = rdx * rdx + rdy * rdy;
+        if (distSq < pushRadiusSq) {
+          const dist = Math.sqrt(distSq);
+          const nx = dist > 0.001 ? rdx / dist : 0;
+          const ny = dist > 0.001 ? rdy / dist : 1;
+          const pushForce = ((pushRadius - dist) / pushRadius) * 2.8 * Math.min(1.5, dt * 60);
+          vx += nx * pushForce;
+          vy += ny * pushForce;
+        }
+      }
+
+      p.ox = p.x;
+      p.oy = p.y;
+      if (snapTaut) {
+        const t = k / ROPE_SEGMENTS;
+        const tx = na.x + (nb.x - na.x) * t;
+        const ty = na.y + (nb.y - na.y) * t;
+        const pull = 1 - Math.pow(0.08, dt * 12);
+        p.x += (tx - p.x) * pull;
+        p.y += (ty - p.y) * pull + bounceWave * Math.sin(t * Math.PI) * 0.45;
+      } else {
+        p.x += vx;
+        p.y += vy + gDt2 + bounceWave * Math.sin((k / ROPE_SEGMENTS) * Math.PI);
+      }
+      if (p.y < minY) p.y = minY;
+      else if (p.y > maxY) p.y = maxY;
+    }
+
+    const restLen = r.restLen;
+    for (let iter = 0; iter < ROPE_ITERS; iter++) {
+      for (let k = 0; k < ROPE_SEGMENTS; k++) {
+        const p1 = pts[k], p2 = pts[k + 1];
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const d = Math.hypot(dx, dy) || 0.0001;
+        const stiffness = d > restLen ? 0.88 : 1.0;
+        const diff = ((d - restLen) / d) * stiffness;
+
+        if (k === 0) {
+          p2.x -= dx * diff;
+          p2.y -= dy * diff;
+        } else if (k + 1 === ROPE_SEGMENTS) {
+          p1.x += dx * diff;
+          p1.y += dy * diff;
+        } else {
+          const half = diff * 0.5;
+          p1.x += dx * half;
+          p1.y += dy * half;
+          p2.x -= dx * half;
+          p2.y -= dy * half;
+        }
+      }
+    }
+  }
+}
+
+function traceRopeSpine(pts, ox, oy) {
+  const n = ROPE_SEGMENTS;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x + ox, pts[0].y + oy);
+  for (let k = 1; k < n - 1; k++) {
+    const mx = (pts[k].x + pts[k + 1].x) * 0.5 + ox;
+    const my = (pts[k].y + pts[k + 1].y) * 0.5 + oy;
+    ctx.quadraticCurveTo(pts[k].x + ox, pts[k].y + oy, mx, my);
+  }
+  ctx.quadraticCurveTo(pts[n - 1].x + ox, pts[n - 1].y + oy, pts[n].x + ox, pts[n].y + oy);
+}
+
+function sampleRopeSpine(pts, t, out) {
+  const segCount = ROPE_SEGMENTS - 1;
+  const u = Math.max(0, Math.min(1, t)) * segCount;
+  const s = Math.min(segCount - 1, Math.floor(u));
+  const lt = u - s;
+  const mt = 1 - lt;
+
+  let p0x, p0y, cpx, cpy, p1x, p1y;
+  if (s === 0) {
+    p0x = pts[0].x; p0y = pts[0].y;
+  } else {
+    p0x = (pts[s].x + pts[s + 1].x) * 0.5;
+    p0y = (pts[s].y + pts[s + 1].y) * 0.5;
+  }
+  cpx = pts[s + 1].x; cpy = pts[s + 1].y;
+  if (s === segCount - 1) {
+    p1x = pts[ROPE_SEGMENTS].x; p1y = pts[ROPE_SEGMENTS].y;
+  } else {
+    p1x = (pts[s + 1].x + pts[s + 2].x) * 0.5;
+    p1y = (pts[s + 1].y + pts[s + 2].y) * 0.5;
+  }
+
+  out.x = mt * mt * p0x + 2 * mt * lt * cpx + lt * lt * p1x;
+  out.y = mt * mt * p0y + 2 * mt * lt * cpy + lt * lt * p1y;
+  const dx = 2 * mt * (cpx - p0x) + 2 * lt * (p1x - cpx);
+  const dy = 2 * mt * (cpy - p0y) + 2 * lt * (p1y - cpy);
+  const h = Math.hypot(dx, dy) || 1;
+  out.tx = dx / h;
+  out.ty = dy / h;
+}
+
+function getRopeSpineCrossingPt(ptsA, ptsB, fallbackPt) {
+  for (let i = 0; i < ROPE_SEGMENTS; i++) {
+    const a1x = ptsA[i].x, a1y = ptsA[i].y, b1x = ptsA[i + 1].x, b1y = ptsA[i + 1].y;
+    for (let j = 0; j < ROPE_SEGMENTS; j++) {
+      const a2x = ptsB[j].x, a2y = ptsB[j].y, b2x = ptsB[j + 1].x, b2y = ptsB[j + 1].y;
+      const det = (b1x - a1x) * (b2y - a2y) - (b1y - a1y) * (b2x - a2x);
+      if (Math.abs(det) < 1e-10) continue;
+      const t = ((a2x - a1x) * (b2y - a2y) - (a2y - a1y) * (b2x - a2x)) / det;
+      const u = ((a2x - a1x) * (b1y - a1y) - (a2y - a1y) * (b1x - a1x)) / det;
+      if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+        _crossShadowPt.x = a1x + t * (b1x - a1x);
+        _crossShadowPt.y = a1y + t * (b1y - a1y);
+        return _crossShadowPt;
+      }
+    }
+  }
+  return fallbackPt;
+}
+
+function drawCrossingCastShadow(x, y) {
+  const r = 18;
+  const sx = x + 1.5, sy = y + 2.5;
+  const grad = ctx.createRadialGradient(sx, sy, 2, sx, sy, r);
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.2)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(sx, sy, r, 0, Math.PI * 2);
+  ctx.fill();
+}
 
 function draw(){
   ctx.clearRect(0,0,W,H);
   drawBgStars(gameTime);
   drawGameBoardTray();
+
+  // Draw recessed board sockets (drilled peg holes)
+  if (isPegSlotLevel && boardSlots.length) {
+    const holeR = (nodes[0] ? nodes[0].r : 16) + 5;
+    let snapPreviewSlot = null;
+    if (dragNode) {
+      snapPreviewSlot = findNearestFreeSlot(dragNode.x, dragNode.y, dragNode);
+    }
+    for (let si = 0; si < boardSlots.length; si++) {
+      const slot = boardSlots[si];
+      drawBoardSocket(slot.x, slot.y, holeR, 1);
+      if (snapPreviewSlot === slot) {
+        const pulse = 1 + Math.sin(gameTime * 10) * 0.08;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(slot.x, slot.y, (holeR + 5) * pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(72, 219, 251, 0.78)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  } else {
+    for (let ni = 0; ni < nodes.length; ni++) {
+      const n = nodes[ni];
+      drawBoardSocket(n.x, n.y, n.r + 5, 1);
+    }
+  }
 
   const nowMs=performance.now();
   if(nowMs<previewUntil&&solvedPositions.length){
@@ -555,8 +1559,9 @@ function draw(){
     }
     ctx.closePath();ctx.stroke();ctx.setLineDash([]);
     for(const p of solvedPositions){
-      ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);
-      ctx.fillStyle=`rgba(254,202,87,${0.8*alpha})`;ctx.fill();
+      drawBoardSocket(p.x, p.y, 9, alpha * 0.85);
+      ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);
+      ctx.fillStyle=`rgba(254,202,87,${0.85*alpha})`;ctx.fill();
     }
     ctx.restore();
   }
@@ -569,156 +1574,882 @@ function draw(){
     ctx.strokeStyle='rgba(254,202,87,0.5)';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
   }
 
-  // Draw all smooth 3D braided threads
-  for(let i=0;i<edges.length;i++){
-    const[a,b,col]=edges[i];const crossed=isEdgeCrossing(i);const na=nodes[a],nb=nodes[b];
-    const sway=Math.sin(gameTime*0.75+i*1.37)*2.5;
-    const cp=getQuadCP(na.x,na.y,nb.x,nb.y,sway);
-    drawBraidedThread(na,nb,cp,na.color,crossed,i);
+  // Draw Twin / Linked Node dotted glowing connectors
+  for(let ni=0;ni<nodes.length;ni++){
+    const n=nodes[ni];
+    if(n.twinId!=null && n.id < n.twinId){
+      const twin=nodes[n.twinId];
+      if(twin){
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(n.x,n.y);
+        ctx.lineTo(twin.x,twin.y);
+        ctx.setLineDash([7,7]);
+        ctx.lineDashOffset=-gameTime*18;
+        ctx.strokeStyle='rgba(72,219,251,0.45)';
+        ctx.lineWidth=3;
+        ctx.shadowColor='#48dbfb';
+        ctx.shadowBlur=10;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+    }
+  }
+
+  // Draw all smooth 3D braided threads in Z-order with over/under cast shadows
+  if (ropes.length === edges.length) {
+    const dragId = dragNode ? dragNode.id : -1;
+    let ordIdx = 0;
+    for (let i = 0; i < edges.length; i++) {
+      if (edges[i][0] !== dragId && edges[i][1] !== dragId) {
+        ropeZRank[i] = ordIdx;
+        ropeDrawOrder[ordIdx++] = i;
+      }
+    }
+    for (let i = 0; i < edges.length; i++) {
+      if (edges[i][0] === dragId || edges[i][1] === dragId) {
+        ropeZRank[i] = ordIdx;
+        ropeDrawOrder[ordIdx++] = i;
+      }
+    }
+    recalcCrossings();
+    for (let oi = 0; oi < edges.length; oi++) {
+      const i = ropeDrawOrder[oi];
+      if (cutEdges[i]) continue;
+      for (let ci = 0; ci < cachedCrossingPoints.length; ci++) {
+        const cp = cachedCrossingPoints[ci];
+        if (cp.e1 === undefined) continue;
+        const upper = ropeZRank[cp.e1] > ropeZRank[cp.e2] ? cp.e1 : cp.e2;
+        if (upper === i) {
+          const lower = upper === cp.e1 ? cp.e2 : cp.e1;
+          const spt = getRopeSpineCrossingPt(ropes[lower].pts, ropes[upper].pts, cp);
+          drawCrossingCastShadow(spt.x, spt.y);
+        }
+      }
+      const [a, b] = edges[i];
+      const crossed = cachedEdgeCrossed[i];
+      const na = nodes[a], nb = nodes[b];
+      drawBraidedThread(na, nb, ropes[i], na.color, crossed, i);
+    }
+  }
+
+  if (snipFlash && ropes[snipFlash.edgeIdx]) {
+    const [sa, sb] = edges[snipFlash.edgeIdx];
+    const na = nodes[sa], nb = nodes[sb];
+    const p = Math.min(1, snipFlash.t / snipFlash.dur);
+    ctx.save();
+    traceRopeSpine(ropes[snipFlash.edgeIdx].pts, 0, 0);
+    ctx.strokeStyle = '#ffec8b';
+    ctx.shadowColor = '#ff7675';
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 10 + Math.sin(p * Math.PI) * 8;
+    ctx.stroke();
+    const mx = (na.x + nb.x) / 2, my = (na.y + nb.y) / 2;
+    ctx.shadowBlur = 0;
+    ctx.font = '26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.translate(mx, my);
+    ctx.rotate(-0.4 + p * 0.5);
+    ctx.fillText('✂️', 0, 0);
+    ctx.restore();
   }
 
   // Draw iconic glowing crossing knot badges (Red ✕ Indicators)
   drawCrossingKnots();
+  drawSolveSparks();
 
-  // Draw 3D Shiny Metallic Pins / Pegs
-  for(let ni=0;ni<nodes.length;ni++){
-    drawMetallicPin(nodes[ni],ni);
+  // Draw 3D Shiny Metallic Pins / Pegs (resting first, lifted/dragged on top)
+  const pinOrder = nodes.map((n, i) => i).sort((a, b) => (nodes[a].lift || 0) - (nodes[b].lift || 0));
+  for (const ni of pinOrder) {
+    drawMetallicPin(nodes[ni], ni);
   }
 
   if(dragNode){
+    const lift = dragNode.lift || 0;
+    const extrudeH = 7 + lift * 4;
+    const liftY = dragNode.y - lift * 10 - extrudeH;
     const pulse=1+Math.sin(gameTime*8)*0.12;
-    ctx.beginPath();ctx.arc(dragNode.x,dragNode.y,(dragNode.r+18)*pulse,0,Math.PI*2);
+    ctx.beginPath();ctx.arc(dragNode.x,liftY,(dragNode.r+18)*pulse,0,Math.PI*2);
     ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=3;ctx.stroke();
-    ctx.beginPath();ctx.arc(dragNode.x,dragNode.y,dragNode.r+28,0,Math.PI*2);
+    ctx.beginPath();ctx.arc(dragNode.x,liftY,dragNode.r+28,0,Math.PI*2);
     ctx.strokeStyle='rgba(102,126,234,0.3)';ctx.lineWidth=2;ctx.stroke();
   }
 
   drawParticles();
+  drawComboPopups();
+  drawFlyingStars();
+  drawTutorialGhostHand();
   const c=countCrossings();const badge=document.getElementById('cross-badge');
   badge.textContent='✕ '+c;badge.style.display=c>0?'block':'none';
 }
 
-function drawGameBoardTray() {
+function drawTutorialGhostHand() {
+  if (level !== 1 || tutorialNodeIdx < 0 || solved) return;
+  if (tutorialDone && !tutorialDismissing) return;
+  if (tutorialDismissing && tutorialFade <= 0.01) {
+    tutorialDismissing = false;
+    return;
+  }
+  const node = nodes[tutorialNodeIdx];
+  const sp = solvedPositions[tutorialNodeIdx];
+  if (!node || !sp) return;
+  if (dragNode && !tutorialDismissing) return;
+  const elapsed = (performance.now() - tutorialStartTime) / 1000;
+  if (elapsed < 0.45) return;
+
+  const cycle = ((elapsed - 0.45) % 1.8) / 1.8;
+  const moveT = Math.min(1, cycle / 0.72);
+  const ease = moveT < 0.5 ? 2 * moveT * moveT : 1 - Math.pow(-2 * moveT + 2, 2) / 2;
+  const handAlpha = (cycle < 0.12 ? cycle / 0.12 : (cycle > 0.8 ? Math.max(0, (1 - cycle) / 0.2) : 1)) * tutorialFade;
+
+  const hx = node.x + (sp.x - node.x) * ease;
+  const hy = node.y + (sp.y - node.y) * ease;
+
+  ctx.save();
+  ctx.globalAlpha = 0.78 * tutorialFade;
+
+  // Target ring at solvedPositions[i]
+  ctx.beginPath();
+  ctx.arc(sp.x, sp.y, node.r + 8 + Math.sin(gameTime * 5) * 2.5, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(254, 202, 87, 0.85)';
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 4]);
+  ctx.stroke();
+
+  // Dashed arrow trail from node toward target
+  const dx = sp.x - node.x, dy = sp.y - node.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 12) {
+    ctx.beginPath();
+    ctx.moveTo(node.x, node.y);
+    ctx.lineTo(sp.x, sp.y);
+    ctx.strokeStyle = 'rgba(254, 202, 87, 0.75)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.lineDashOffset = -gameTime * 28;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ang = Math.atan2(dy, dx);
+    const headLen = 11;
+    ctx.beginPath();
+    ctx.moveTo(sp.x, sp.y);
+    ctx.lineTo(sp.x - headLen * Math.cos(ang - 0.45), sp.y - headLen * Math.sin(ang - 0.45));
+    ctx.moveTo(sp.x, sp.y);
+    ctx.lineTo(sp.x - headLen * Math.cos(ang + 0.45), sp.y - headLen * Math.sin(ang + 0.45));
+    ctx.strokeStyle = 'rgba(254, 202, 87, 0.9)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // Animated translucent pointer hand
+  ctx.globalAlpha = 0.92 * handAlpha;
+  ctx.font = '32px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+  ctx.shadowBlur = 8;
+  ctx.fillText('👆', hx, hy + 4);
+  if (colorblindMode) {
+    const label = String((n.id != null ? n.id : ni) + 1);
+    if (n.isFixed) {
+      const bx = px - nr * 0.72, by = py - nr * 0.72, br = Math.max(7, nr * 0.42);
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = '#111827';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.font = `800 ${Math.max(9, Math.floor(br * 1.15))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, bx, by + 0.5);
+    } else {
+      ctx.font = `900 ${Math.max(10, Math.floor(nr * 0.85))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+      ctx.strokeText(label, px, py + 0.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, px, py + 0.5);
+    }
+  }
+
+  ctx.restore();
+}
+
+let boardCacheCanvas = null;
+let boardCacheKey = '';
+
+function traceRoundedRect(c, x, y, w, h, r) {
+  c.beginPath();
+  if (c.roundRect) c.roundRect(x, y, w, h, r);
+  else c.rect(x, y, w, h);
+}
+
+function drawBrassRivet(c, x, y, r) {
+  c.save();
+  c.beginPath();
+  c.arc(x, y + 1, r + 1, 0, Math.PI * 2);
+  c.fillStyle = 'rgba(0,0,0,0.55)';
+  c.fill();
+
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.35, 0.5, x, y, r);
+  g.addColorStop(0, '#fff3b0');
+  g.addColorStop(0.35, '#e0a938');
+  g.addColorStop(0.8, '#8c5a12');
+  g.addColorStop(1, '#3d2405');
+  c.fillStyle = g;
+  c.fill();
+  c.lineWidth = 0.8;
+  c.strokeStyle = 'rgba(0,0,0,0.6)';
+  c.stroke();
+  c.restore();
+}
+
+function renderBoardTrayToCache(chColor) {
+  if (!boardCacheCanvas) boardCacheCanvas = document.createElement('canvas');
+  boardCacheCanvas.width = Math.max(1, Math.floor(W * dpr));
+  boardCacheCanvas.height = Math.max(1, Math.floor(H * dpr));
+  const bctx = boardCacheCanvas.getContext('2d');
+  bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  bctx.clearRect(0, 0, W, H);
+
   const mx = 12;
   const my = 72;
   const bw = W - mx * 2;
   const bh = H - my - 86;
   const br = 26;
+  const theme = BOARD_THEMES[equippedBoardTheme] ? equippedBoardTheme : 'midnight';
+  const accentCol = chColor || getChapterInfo(getChapterForLevel(level)).color;
 
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetY = 12;
+  bctx.save();
+  bctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+  bctx.shadowBlur = 24;
+  bctx.shadowOffsetY = 12;
 
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(mx, my, bw, bh, br);
-  else ctx.rect(mx, my, bw, bh);
-  const boardGrd = ctx.createLinearGradient(mx, my, mx, my + bh);
-  boardGrd.addColorStop(0, '#1c1b3d');
-  boardGrd.addColorStop(0.5, '#121028');
-  boardGrd.addColorStop(1, '#0e0c20');
-  ctx.fillStyle = boardGrd;
-  ctx.fill();
-  ctx.shadowBlur = 0;
+  traceRoundedRect(bctx, mx, my, bw, bh, br);
 
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = 'rgba(102, 126, 234, 0.35)';
-  ctx.stroke();
+  if (theme === 'walnut') {
+    const woodGrd = bctx.createLinearGradient(mx, my, mx + bw, my + bh);
+    woodGrd.addColorStop(0, '#442816');
+    woodGrd.addColorStop(0.45, '#2e190d');
+    woodGrd.addColorStop(1, '#1f1008');
+    bctx.fillStyle = woodGrd;
+    bctx.fill();
+    bctx.shadowBlur = 0;
+    bctx.shadowOffsetY = 0;
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-  const step = 34;
-  for (let x = mx + 22; x < mx + bw - 16; x += step) {
-    for (let y = my + 22; y < my + bh - 16; y += step) {
-      ctx.beginPath();
-      ctx.arc(x, y, 1.5, 0, Math.PI * 2);
-      ctx.fill();
+    bctx.save();
+    traceRoundedRect(bctx, mx, my, bw, bh, br);
+    bctx.clip();
+
+    // Procedural wood-grain streaks
+    for (let i = 0; i < 42; i++) {
+      const yBase = my + (i / 42) * bh;
+      const amp = 4 + (i % 5) * 1.8;
+      const freq = 0.012 + (i % 3) * 0.004;
+      bctx.beginPath();
+      for (let x = mx; x <= mx + bw; x += 18) {
+        const yOff = Math.sin(x * freq + i * 0.9) * amp;
+        if (x === mx) bctx.moveTo(x, yBase + yOff);
+        else bctx.lineTo(x, yBase + yOff);
+      }
+      bctx.strokeStyle = i % 2 === 0 ? 'rgba(18, 8, 2, 0.28)' : 'rgba(165, 105, 55, 0.11)';
+      bctx.lineWidth = 1.5 + (i % 3) * 1.1;
+      bctx.stroke();
+    }
+
+    // Subtle inner vignette
+    const vig = bctx.createRadialGradient(mx + bw * 0.5, my + bh * 0.5, Math.min(bw, bh) * 0.2, mx + bw * 0.5, my + bh * 0.5, Math.max(bw, bh) * 0.75);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.38)');
+    bctx.fillStyle = vig;
+    bctx.fillRect(mx, my, bw, bh);
+    bctx.restore();
+
+    // Beveled wooden frame
+    traceRoundedRect(bctx, mx, my, bw, bh, br);
+    bctx.lineWidth = 5;
+    const frameGrd = bctx.createLinearGradient(mx, my, mx, my + bh);
+    frameGrd.addColorStop(0, '#7c4d2b');
+    frameGrd.addColorStop(0.5, '#4b2a14');
+    frameGrd.addColorStop(1, '#241207');
+    bctx.strokeStyle = frameGrd;
+    bctx.stroke();
+
+    traceRoundedRect(bctx, mx + 3, my + 3, bw - 6, bh - 6, br - 3);
+    bctx.lineWidth = 1.2;
+    bctx.strokeStyle = 'rgba(255, 210, 150, 0.2)';
+    bctx.stroke();
+
+    // Brass corner rivets
+    const ro = 16;
+    drawBrassRivet(bctx, mx + ro, my + ro, 4.5);
+    drawBrassRivet(bctx, mx + bw - ro, my + ro, 4.5);
+    drawBrassRivet(bctx, mx + ro, my + bh - ro, 4.5);
+    drawBrassRivet(bctx, mx + bw - ro, my + bh - ro, 4.5);
+  } else if (theme === 'velvet') {
+    const feltGrd = bctx.createRadialGradient(mx + bw * 0.5, my + bh * 0.45, 20, mx + bw * 0.5, my + bh * 0.5, Math.max(bw, bh) * 0.72);
+    feltGrd.addColorStop(0, '#0f3f35');
+    feltGrd.addColorStop(0.55, '#092a25');
+    feltGrd.addColorStop(1, '#041619');
+    bctx.fillStyle = feltGrd;
+    bctx.fill();
+    bctx.shadowBlur = 0;
+    bctx.shadowOffsetY = 0;
+
+    bctx.save();
+    traceRoundedRect(bctx, mx, my, bw, bh, br);
+    bctx.clip();
+
+    // Subtle felt micro-weave dots
+    bctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+    for (let x = mx + 8; x < mx + bw; x += 10) {
+      for (let y = my + 8; y < my + bh; y += 10) {
+        if (((x + y) / 10) % 2 === 0) {
+          bctx.fillRect(x, y, 1.5, 1.5);
+        }
+      }
+    }
+    bctx.restore();
+
+    // Outer dark rim
+    traceRoundedRect(bctx, mx, my, bw, bh, br);
+    bctx.lineWidth = 3;
+    bctx.strokeStyle = 'rgba(3, 18, 16, 0.9)';
+    bctx.stroke();
+
+    // Gold stitched border
+    traceRoundedRect(bctx, mx + 8, my + 8, bw - 16, bh - 16, br - 6);
+    bctx.save();
+    bctx.setLineDash([7, 5]);
+    bctx.lineWidth = 1.8;
+    bctx.strokeStyle = 'rgba(229, 184, 75, 0.68)';
+    bctx.stroke();
+    bctx.restore();
+  } else if (theme === 'titanium') {
+    const tiGrd = bctx.createLinearGradient(mx, my, mx + bw, my + bh);
+    tiGrd.addColorStop(0, '#3a404a');
+    tiGrd.addColorStop(0.32, '#4f5764');
+    tiGrd.addColorStop(0.65, '#30353e');
+    tiGrd.addColorStop(1, '#23272f');
+    bctx.fillStyle = tiGrd;
+    bctx.fill();
+    bctx.shadowBlur = 0;
+    bctx.shadowOffsetY = 0;
+
+    bctx.save();
+    traceRoundedRect(bctx, mx, my, bw, bh, br);
+    bctx.clip();
+
+    // Brushed metal linear streaks
+    for (let y = my + 2; y < my + bh; y += 3) {
+      const alpha = ((y * 7) % 11) * 0.004;
+      bctx.fillStyle = y % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha + 0.01})`;
+      bctx.fillRect(mx, y, bw, 1);
+    }
+    bctx.restore();
+
+    // Outer metallic bevel
+    traceRoundedRect(bctx, mx, my, bw, bh, br);
+    bctx.lineWidth = 3;
+    const outerBevel = bctx.createLinearGradient(mx, my, mx, my + bh);
+    outerBevel.addColorStop(0, 'rgba(220, 230, 245, 0.45)');
+    outerBevel.addColorStop(0.5, 'rgba(90, 100, 115, 0.4)');
+    outerBevel.addColorStop(1, 'rgba(15, 18, 22, 0.75)');
+    bctx.strokeStyle = outerBevel;
+    bctx.stroke();
+
+    // Chamfered inner bezel
+    traceRoundedRect(bctx, mx + 7, my + 7, bw - 14, bh - 14, br - 5);
+    bctx.lineWidth = 1.5;
+    const innerBevel = bctx.createLinearGradient(mx, my, mx, my + bh);
+    innerBevel.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+    innerBevel.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
+    bctx.strokeStyle = innerBevel;
+    bctx.stroke();
+  } else {
+    // Midnight Neon (Default)
+    const boardGrd = bctx.createLinearGradient(mx, my, mx, my + bh);
+    boardGrd.addColorStop(0, '#1c1b3d');
+    boardGrd.addColorStop(0.5, '#121028');
+    boardGrd.addColorStop(1, '#0e0c20');
+    bctx.fillStyle = boardGrd;
+    bctx.fill();
+    bctx.shadowBlur = 0;
+    bctx.shadowOffsetY = 0;
+
+    // Glowing edge bevel tinted by active chapter color
+    bctx.save();
+    bctx.shadowColor = hexToRgba(accentCol, 0.52);
+    bctx.shadowBlur = 12;
+    bctx.lineWidth = 2.5;
+    bctx.strokeStyle = hexToRgba(accentCol, 0.45);
+    bctx.stroke();
+    bctx.restore();
+
+    // Subtle grid dots
+    bctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+    const step = 34;
+    for (let x = mx + 22; x < mx + bw - 16; x += step) {
+      for (let y = my + 22; y < my + bh - 16; y += step) {
+        bctx.beginPath();
+        bctx.arc(x, y, 1.5, 0, Math.PI * 2);
+        bctx.fill();
+      }
     }
   }
+
+  // Chapter-tinted outer rim highlight across all board themes
+  bctx.save();
+  traceRoundedRect(bctx, mx, my, bw, bh, br);
+  bctx.lineWidth = 1.4;
+  bctx.strokeStyle = hexToRgba(accentCol, theme === 'midnight' ? 0.55 : 0.28);
+  bctx.stroke();
+  bctx.restore();
+
+  bctx.restore();
+  boardCacheKey = `${W}x${H}@${dpr}:${theme}:${accentCol}`;
+}
+
+function drawBoardSocket(x, y, r, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Recessed dark pit
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  const pitGrd = ctx.createLinearGradient(x, y - r, x, y + r);
+  pitGrd.addColorStop(0, 'rgba(0, 0, 0, 0.78)');
+  pitGrd.addColorStop(0.55, 'rgba(6, 8, 14, 0.58)');
+  pitGrd.addColorStop(1, 'rgba(20, 24, 34, 0.4)');
+  ctx.fillStyle = pitGrd;
+  ctx.fill();
+
+  // Inner shadow at the top arc
+  ctx.beginPath();
+  ctx.arc(x, y + 0.6, Math.max(1, r - 0.8), Math.PI, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Faint 1px rim highlight at the bottom arc
+  ctx.beginPath();
+  ctx.arc(x, y + 0.5, r + 0.3, 0.12 * Math.PI, 0.88 * Math.PI);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  if (colorblindMode) {
+    const label = String((n.id != null ? n.id : ni) + 1);
+    if (n.isFixed) {
+      const bx = px - nr * 0.72, by = py - nr * 0.72, br = Math.max(7, nr * 0.42);
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = '#111827';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.font = `800 ${Math.max(9, Math.floor(br * 1.15))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, bx, by + 0.5);
+    } else {
+      ctx.font = `900 ${Math.max(10, Math.floor(nr * 0.85))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+      ctx.strokeText(label, px, py + 0.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, px, py + 0.5);
+    }
+  }
+
   ctx.restore();
 }
 
-function drawBraidedThread(na, nb, cp, color, crossed, i) {
-  const ropeW = Math.max(12, Math.min(18, na.r * 0.9));
+function drawGameBoardTray() {
+  const chColor = getChapterInfo(getChapterForLevel(level)).color;
+
+  // Subtle radial ambient glow behind the board tray (0.12 opacity)
+  const cx = W * 0.5, cy = H * 0.5;
+  const glowR = Math.max(W, H) * 0.62;
+  const ambGrd = ctx.createRadialGradient(cx, cy, glowR * 0.08, cx, cy, glowR);
+  ambGrd.addColorStop(0, hexToRgba(chColor, 0.12));
+  ambGrd.addColorStop(0.55, hexToRgba(chColor, 0.045));
+  ambGrd.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = ambGrd;
+  ctx.fillRect(0, 0, W, H);
+
+  const theme = BOARD_THEMES[equippedBoardTheme] ? equippedBoardTheme : 'midnight';
+  const key = `${W}x${H}@${dpr}:${theme}:${chColor}`;
+  if (!boardCacheCanvas || boardCacheKey !== key) {
+    renderBoardTrayToCache(chColor);
+  }
+  ctx.drawImage(boardCacheCanvas, 0, 0, W, H);
+}
+
+function drawBraidedThread(na, nb, rope, color, crossed, i) {
+  const pts = rope.pts;
+  const currentDist = Math.hypot(nb.x - na.x, nb.y - na.y);
+  const stretchRatio = currentDist / (rope.restDist || 1);
+  const tension = Math.max(0, Math.min(1, (stretchRatio - 0.85) / 0.8));
+
+  const baseRopeW = Math.max(12, Math.min(18, na.r * 0.9));
+  const ropeW = baseRopeW * (1 - 0.15 * tension);
+  const style = ROPE_STYLES[equippedRope] ? equippedRope : 'silk';
+
+  // Victory Ripple calculation (sequence from node 0 to n-1 over 500ms)
+  let rippleFlash = 0;
+  let rippleColor = '#feca57';
+  if (solved && winRippleStart > 0) {
+    const elapsed = performance.now() - winRippleStart;
+    const rippleP = Math.max(0, Math.min(1.25, elapsed / 500));
+    const edgeIdx = Math.min(rope.a, rope.b) / Math.max(1, nodes.length - 1);
+    const triggerAt = edgeIdx * 0.72;
+    if (rippleP >= triggerAt) {
+      const local = Math.min(1, (rippleP - triggerAt) / 0.28);
+      rippleFlash = local < 0.5 ? local * 2 : Math.max(0.38, 1 - (local - 0.5) * 0.8);
+      rippleColor = (rope.a + rope.b) % 2 === 0 ? '#feca57' : '#48dbfb';
+    }
+  }
 
   ctx.save();
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.setLineDash([]);
 
   // 1. Soft Realistic Drop Shadow
-  ctx.beginPath();
-  ctx.moveTo(na.x, na.y + 7);
-  ctx.quadraticCurveTo(cp.x, cp.y + 8, nb.x, nb.y + 7);
+  traceRopeSpine(pts, 0, 7);
   ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
   ctx.lineWidth = ropeW + 5;
   ctx.stroke();
 
-  // 2. Base Outer Edge (gives 3D cylindrical depth)
-  ctx.beginPath();
-  ctx.moveTo(na.x, na.y);
-  ctx.quadraticCurveTo(cp.x, cp.y, nb.x, nb.y);
-  ctx.strokeStyle = crossed ? '#800c18' : shadeColor(color, -48);
-  ctx.lineWidth = ropeW + 2.5;
-  ctx.stroke();
+  if (rippleFlash > 0) {
+    traceRopeSpine(pts, 0, 0);
+    ctx.shadowColor = rippleColor;
+    ctx.shadowBlur = 14 + rippleFlash * 14;
+    ctx.strokeStyle = rippleColor;
+    ctx.lineWidth = ropeW + 5;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
 
-  // 3. Main Colored Body
-  const baseCol = crossed ? '#ff3856' : color;
-  ctx.beginPath();
-  ctx.moveTo(na.x, na.y);
-  ctx.quadraticCurveTo(cp.x, cp.y, nb.x, nb.y);
-  ctx.strokeStyle = baseCol;
-  ctx.lineWidth = ropeW;
-  ctx.stroke();
+  // 2. Base Outer Edge & 3. Main Body by Rope Style
+  let baseCol = crossed ? '#ff3856' : color;
+  if (rippleFlash > 0.55) baseCol = rippleColor;
 
-  // 4. Realistic Braided Weave (Tactile ribbed thread texture)
-  const len = Math.hypot(nb.x - na.x, nb.y - na.y);
-  const steps = Math.max(10, Math.floor(len / 8));
-  ctx.lineWidth = 2.4;
-  for (let s = 1; s < steps; s++) {
-    const t = s / steps;
-    const pt = quadBezierPt(na.x, na.y, cp.x, cp.y, nb.x, nb.y, t);
-    const mt = 1 - t;
-    const dx = 2 * mt * (cp.x - na.x) + 2 * t * (nb.x - cp.x);
-    const dy = 2 * mt * (cp.y - na.y) + 2 * t * (nb.y - cp.y);
-    const h = Math.hypot(dx, dy) || 1;
-    const nx = -dy / h;
-    const ny = dx / h;
-    const slant = (s % 2 === 0) ? 0.38 : -0.38;
-    const vx = nx + (dx / h) * slant;
-    const vy = ny + (dy / h) * slant;
-    const vh = Math.hypot(vx, vy) || 1;
-    const hw = ropeW * 0.42;
+  if (style === 'neon') {
+    const glowCol = crossed ? '#ff3856' : color;
+    traceRopeSpine(pts, 0, 0);
+    ctx.shadowColor = rippleFlash > 0 ? rippleColor : glowCol;
+    ctx.shadowBlur = 16;
+    ctx.strokeStyle = shadeColor(glowCol, -25);
+    ctx.lineWidth = ropeW + 2;
+    ctx.stroke();
 
-    ctx.beginPath();
-    ctx.moveTo(pt.x - (vx / vh) * hw, pt.y - (vy / vh) * hw);
-    ctx.lineTo(pt.x + (vx / vh) * hw, pt.y + (vy / vh) * hw);
-    ctx.strokeStyle = (s % 2 === 0) ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.28)';
+    ctx.shadowBlur = 10;
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = baseCol;
+    ctx.lineWidth = ropeW * 0.76;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = crossed ? '#ffd1d9' : '#ffffff';
+    ctx.lineWidth = Math.max(2.5, ropeW * 0.3);
+    ctx.stroke();
+  } else if (style === 'rainbow' && !crossed) {
+    const rGrd = ctx.createLinearGradient(na.x, na.y, nb.x, nb.y);
+    const shift = (gameTime * 0.25) % 1;
+    const stops = ['#ff6b6b', '#feca57', '#1dd1a1', '#48dbfb', '#a29bfe', '#ff9ff3'];
+    for (let s = 0; s < stops.length; s++) {
+      rGrd.addColorStop((s / (stops.length - 1) + shift) % 1, stops[s]);
+    }
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = 'rgba(15,12,41,0.75)';
+    ctx.lineWidth = ropeW + 2.5;
+    ctx.stroke();
+
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = rippleFlash > 0.55 ? rippleColor : rGrd;
+    ctx.lineWidth = ropeW;
+    ctx.stroke();
+  } else if (style === 'ember') {
+    const eGrd = ctx.createLinearGradient(na.x, na.y, nb.x, nb.y);
+    if (crossed) {
+      eGrd.addColorStop(0, '#c0392b');
+      eGrd.addColorStop(0.5, '#ff3856');
+      eGrd.addColorStop(1, '#c0392b');
+    } else {
+      eGrd.addColorStop(0, '#e84118');
+      eGrd.addColorStop(0.5, '#fbc531');
+      eGrd.addColorStop(1, '#ff6b6b');
+    }
+    traceRopeSpine(pts, 0, 0);
+    ctx.shadowColor = crossed ? '#ff3856' : '#ff7f50';
+    ctx.shadowBlur = 10 + Math.sin(gameTime * 8 + i) * 4;
+    ctx.strokeStyle = '#3b0c0c';
+    ctx.lineWidth = ropeW + 2.5;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = rippleFlash > 0.55 ? rippleColor : eGrd;
+    ctx.lineWidth = ropeW;
+    ctx.stroke();
+  } else if (style === 'gold') {
+    const gCol = crossed ? '#ff3856' : '#d4af37';
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = crossed ? '#7a0d1c' : '#5e4308';
+    ctx.lineWidth = ropeW + 2;
+    ctx.stroke();
+
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = rippleFlash > 0.55 ? rippleColor : gCol;
+    ctx.lineWidth = ropeW * 0.72;
+    ctx.stroke();
+  } else {
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = crossed ? '#800c18' : shadeColor(color, -48);
+    ctx.lineWidth = ropeW + 2.5;
+    ctx.stroke();
+
+    traceRopeSpine(pts, 0, 0);
+    ctx.strokeStyle = baseCol;
+    ctx.lineWidth = ropeW;
     ctx.stroke();
   }
 
-  // 5. Glossy Cylindrical Specular Sheen (Silky thread reflection)
-  const edx = nb.x - na.x, edy = nb.y - na.y, elen = Math.hypot(edx, edy) || 1;
-  const hx = -edy / elen * (ropeW * 0.22);
-  const hy = edx / elen * (ropeW * 0.22);
-  ctx.beginPath();
-  ctx.moveTo(na.x + hx, na.y + hy);
-  ctx.quadraticCurveTo(cp.x + hx, cp.y + hy, nb.x + hx, nb.y + hy);
-  ctx.strokeStyle = crossed ? 'rgba(255,220,220,0.5)' : 'rgba(255,255,255,0.48)';
-  ctx.lineWidth = Math.max(2, ropeW * 0.25);
-  ctx.stroke();
+  // 4. Style-specific surface detail along Verlet spine
+  let arcLen = 0;
+  for (let k = 0; k < ROPE_SEGMENTS; k++) {
+    arcLen += Math.hypot(pts[k + 1].x - pts[k].x, pts[k + 1].y - pts[k].y);
+  }
 
-  // 6. Untangled Traveling Light Pulse (Sparkling glide)
+  if (style === 'gold') {
+    const linkCount = Math.max(6, Math.floor(arcLen / 13));
+    for (let s = 1; s < linkCount; s++) {
+      sampleRopeSpine(pts, s / linkCount, _spineOut);
+      const ang = Math.atan2(_spineOut.ty, _spineOut.tx);
+      ctx.save();
+      ctx.translate(_spineOut.x, _spineOut.y);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6.2, ropeW * 0.42, 0, 0, Math.PI * 2);
+      ctx.fillStyle = s % 2 === 0 ? (crossed ? '#ff5e78' : '#ffeaa7') : (crossed ? '#b31b34' : '#b8860b');
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = crossed ? '#590814' : '#4a3204';
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else if (style !== 'neon') {
+    const steps = Math.max(10, Math.floor(arcLen / 8));
+    const hw = ropeW * 0.42;
+    ctx.lineWidth = 2.4;
+
+    ctx.beginPath();
+    for (let s = 2; s < steps; s += 2) {
+      sampleRopeSpine(pts, s / steps, _spineOut);
+      const nx = -_spineOut.ty, ny = _spineOut.tx;
+      const vx = nx + _spineOut.tx * 0.38;
+      const vy = ny + _spineOut.ty * 0.38;
+      const vh = Math.hypot(vx, vy) || 1;
+      const ox = (vx / vh) * hw, oy = (vy / vh) * hw;
+      ctx.moveTo(_spineOut.x - ox, _spineOut.y - oy);
+      ctx.lineTo(_spineOut.x + ox, _spineOut.y + oy);
+    }
+    ctx.strokeStyle = style === 'ember' ? 'rgba(255, 240, 150, 0.45)' : 'rgba(255,255,255,0.28)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let s = 1; s < steps; s += 2) {
+      sampleRopeSpine(pts, s / steps, _spineOut);
+      const nx = -_spineOut.ty, ny = _spineOut.tx;
+      const vx = nx - _spineOut.tx * 0.38;
+      const vy = ny - _spineOut.ty * 0.38;
+      const vh = Math.hypot(vx, vy) || 1;
+      const ox = (vx / vh) * hw, oy = (vy / vh) * hw;
+      ctx.moveTo(_spineOut.x - ox, _spineOut.y - oy);
+      ctx.lineTo(_spineOut.x + ox, _spineOut.y + oy);
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+    ctx.stroke();
+  }
+
+  // 5. Glossy Cylindrical Specular Sheen
+  if (style !== 'neon') {
+    const specAlpha = (crossed ? 0.46 : 0.44) + 0.28 * tension + rippleFlash * 0.35;
+    traceRopeSpine(pts, -ropeW * 0.16, -ropeW * 0.22);
+    ctx.strokeStyle = crossed
+      ? `rgba(255,220,220,${Math.min(1, specAlpha).toFixed(2)})`
+      : `rgba(255,255,255,${Math.min(1, specAlpha).toFixed(2)})`;
+    ctx.lineWidth = Math.max(2, ropeW * 0.24);
+    ctx.stroke();
+  }
+
+  // Colorblind high-contrast pattern on crossed ropes
+  if (colorblindMode && crossed) {
+    traceRopeSpine(pts, 0, 0);
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2.5, ropeW * 0.26);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 6. Untangled Traveling Light Pulse
   if (!crossed) {
     const pr = (gameTime * 0.45 + i * 0.22) % 1;
-    const gp = quadBezierPt(na.x, na.y, cp.x, cp.y, nb.x, nb.y, pr);
+    sampleRopeSpine(pts, pr, _spineOut);
     ctx.beginPath();
-    ctx.arc(gp.x, gp.y, ropeW * 0.24, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.shadowColor = '#fff';
-    ctx.shadowBlur = 6;
+    ctx.arc(_spineOut.x, _spineOut.y, ropeW * 0.24, 0, Math.PI * 2);
+    ctx.fillStyle = rippleFlash > 0 ? '#ffffff' : 'rgba(255,255,255,0.92)';
+    ctx.shadowColor = rippleFlash > 0 ? rippleColor : '#fff';
+    ctx.shadowBlur = rippleFlash > 0 ? 10 : 6;
     ctx.fill();
     ctx.shadowBlur = 0;
   }
+  if (colorblindMode) {
+    const label = String((n.id != null ? n.id : ni) + 1);
+    if (n.isFixed) {
+      const bx = px - nr * 0.72, by = py - nr * 0.72, br = Math.max(7, nr * 0.42);
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = '#111827';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.font = `800 ${Math.max(9, Math.floor(br * 1.15))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, bx, by + 0.5);
+    } else {
+      ctx.font = `900 ${Math.max(10, Math.floor(nr * 0.85))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+      ctx.strokeText(label, px, py + 0.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, px, py + 0.5);
+    }
+  }
+
   ctx.restore();
+}
+
+function drawRopePreview(c, w, h, styleKey) {
+  c.clearRect(0, 0, w, h);
+  const pts = [];
+  for (let k = 0; k <= 10; k++) {
+    const t = k / 10;
+    const x = 8 + (w - 16) * t;
+    const y = h * 0.5 + Math.sin(t * Math.PI * 2) * 8;
+    pts.push({ x, y });
+  }
+  const trace = (ox, oy) => {
+    c.beginPath();
+    c.moveTo(pts[0].x + ox, pts[0].y + oy);
+    for (let k = 1; k < pts.length - 1; k++) {
+      c.quadraticCurveTo(pts[k].x + ox, pts[k].y + oy, (pts[k].x + pts[k + 1].x) * 0.5 + ox, (pts[k].y + pts[k + 1].y) * 0.5 + oy);
+    }
+    c.lineTo(pts[pts.length - 1].x + ox, pts[pts.length - 1].y + oy);
+  };
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const rw = 10;
+  trace(0, 3);
+  c.strokeStyle = 'rgba(0,0,0,0.45)';
+  c.lineWidth = rw + 3;
+  c.stroke();
+
+  if (styleKey === 'neon') {
+    trace(0, 0);
+    c.shadowColor = '#48dbfb';
+    c.shadowBlur = 10;
+    c.strokeStyle = '#0abde3';
+    c.lineWidth = rw;
+    c.stroke();
+    c.shadowBlur = 0;
+    trace(0, 0);
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 3.2;
+    c.stroke();
+  } else if (styleKey === 'gold') {
+    trace(0, 0);
+    c.strokeStyle = '#5e4308';
+    c.lineWidth = rw;
+    c.stroke();
+    for (let k = 1; k < pts.length - 1; k++) {
+      const ang = Math.atan2(pts[k + 1].y - pts[k - 1].y, pts[k + 1].x - pts[k - 1].x);
+      c.save();
+      c.translate(pts[k].x, pts[k].y);
+      c.rotate(ang);
+      c.beginPath();
+      c.ellipse(0, 0, 4.5, 3.2, 0, 0, Math.PI * 2);
+      c.fillStyle = k % 2 === 0 ? '#ffeaa7' : '#d4af37';
+      c.fill();
+      c.strokeStyle = '#4a3204';
+      c.lineWidth = 1;
+      c.stroke();
+      c.restore();
+    }
+  } else if (styleKey === 'rainbow') {
+    const g = c.createLinearGradient(6, 0, w - 6, 0);
+    g.addColorStop(0, '#ff6b6b');
+    g.addColorStop(0.25, '#feca57');
+    g.addColorStop(0.5, '#1dd1a1');
+    g.addColorStop(0.75, '#48dbfb');
+    g.addColorStop(1, '#ff9ff3');
+    trace(0, 0);
+    c.strokeStyle = g;
+    c.lineWidth = rw;
+    c.stroke();
+  } else if (styleKey === 'ember') {
+    const g = c.createLinearGradient(6, 0, w - 6, 0);
+    g.addColorStop(0, '#e84118');
+    g.addColorStop(0.5, '#fbc531');
+    g.addColorStop(1, '#ff4757');
+    trace(0, 0);
+    c.shadowColor = '#ff7f50';
+    c.shadowBlur = 8;
+    c.strokeStyle = g;
+    c.lineWidth = rw;
+    c.stroke();
+    c.shadowBlur = 0;
+  } else {
+    trace(0, 0);
+    c.strokeStyle = '#3c40c6';
+    c.lineWidth = rw + 1.5;
+    c.stroke();
+    trace(0, 0);
+    c.strokeStyle = '#54a0ff';
+    c.lineWidth = rw - 1;
+    c.stroke();
+  }
+  if (styleKey !== 'neon') {
+    trace(-1, -1.8);
+    c.strokeStyle = 'rgba(255,255,255,0.45)';
+    c.lineWidth = 2;
+    c.stroke();
+  }
+  c.restore();
 }
 
 function drawCrossingKnots() {
@@ -759,63 +2490,335 @@ function drawCrossingKnots() {
   }
 }
 
-function drawMetallicPin(n, ni) {
-  const sc = nodeScales[ni] || 1;
-  const breathe = 1 + Math.sin(gameTime * 2 + ni * 0.5) * 0.02;
-  const s = sc * breathe;
-  const nr = n.r * s;
+function drawPinDomeShader(c, px, py, nr, baseColor, skinKey, time, specX, specY, isFixed) {
+  if (skinKey === 'gear') {
+    const teeth = 8;
+    const outerR = nr + 4.5;
+    const innerR = nr + 1;
+    c.beginPath();
+    for (let t = 0; t < teeth * 2; t++) {
+      const a0 = (t * Math.PI) / teeth + time * 0.35;
+      const a1 = ((t + 0.55) * Math.PI) / teeth + time * 0.35;
+      const r = t % 2 === 0 ? outerR : innerR;
+      if (t === 0) c.moveTo(px + Math.cos(a0) * r, py + Math.sin(a0) * r);
+      else c.lineTo(px + Math.cos(a0) * r, py + Math.sin(a0) * r);
+      c.lineTo(px + Math.cos(a1) * r, py + Math.sin(a1) * r);
+    }
+    c.closePath();
+    const gearGrd = c.createLinearGradient(px - outerR, py - outerR, px + outerR, py + outerR);
+    gearGrd.addColorStop(0, '#ffeaa7');
+    gearGrd.addColorStop(0.45, '#cd853f');
+    gearGrd.addColorStop(1, '#4a2c0f');
+    c.fillStyle = gearGrd;
+    c.fill();
+    c.lineWidth = 1.2;
+    c.strokeStyle = 'rgba(0,0,0,0.65)';
+    c.stroke();
 
-  ctx.save();
-  // 1. Base Ellipse Shadow onto the board
-  ctx.beginPath();
-  ctx.ellipse(n.x, n.y + nr * 0.5, nr * 1.25, nr * 0.55, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-  ctx.fill();
+    c.beginPath();
+    c.arc(px, py, nr * 0.85, 0, Math.PI * 2);
+    const coreGrd = c.createRadialGradient(specX, specY, 1, px, py, nr);
+    coreGrd.addColorStop(0, '#fff3b0');
+    coreGrd.addColorStop(0.5, '#b87333');
+    coreGrd.addColorStop(1, '#3d1f05');
+    c.fillStyle = coreGrd;
+    c.fill();
+    c.strokeStyle = '#ffeaa7';
+    c.lineWidth = 1.2;
+    c.stroke();
 
-  // 2. Chrome Metallic Ring Base (Socket where pin is drilled)
-  ctx.beginPath();
-  ctx.arc(n.x, n.y, nr + 6, 0, Math.PI * 2);
-  const ringGrd = ctx.createLinearGradient(n.x - nr, n.y - nr, n.x + nr, n.y + nr);
+    c.beginPath();
+    c.arc(px, py, nr * 0.28, 0, Math.PI * 2);
+    c.fillStyle = '#2d1c0a';
+    c.fill();
+    c.beginPath();
+    c.moveTo(px - nr * 0.18, py - nr * 0.1);
+    c.lineTo(px + nr * 0.18, py + nr * 0.1);
+    c.strokeStyle = '#feca57';
+    c.lineWidth = 1.5;
+    c.stroke();
+    return;
+  }
+
+  if (skinKey === 'crystal') {
+    const sides = 6;
+    c.beginPath();
+    for (let s = 0; s < sides; s++) {
+      const a = (s * Math.PI * 2) / sides - Math.PI / 6;
+      const gx = px + Math.cos(a) * nr;
+      const gy = py + Math.sin(a) * nr;
+      if (s === 0) c.moveTo(gx, gy);
+      else c.lineTo(gx, gy);
+    }
+    c.closePath();
+    const gemGrd = c.createLinearGradient(px - nr, py - nr, px + nr, py + nr);
+    gemGrd.addColorStop(0, '#e0f7fa');
+    gemGrd.addColorStop(0.35, '#48dbfb');
+    gemGrd.addColorStop(0.75, '#0984e3');
+    gemGrd.addColorStop(1, '#1e1b4b');
+    c.fillStyle = gemGrd;
+    c.fill();
+    c.lineWidth = 1.6;
+    c.strokeStyle = 'rgba(255,255,255,0.8)';
+    c.stroke();
+
+    c.beginPath();
+    for (let s = 0; s < sides; s++) {
+      const a = (s * Math.PI * 2) / sides - Math.PI / 6;
+      const ix = px + Math.cos(a) * (nr * 0.48);
+      const iy = py + Math.sin(a) * (nr * 0.48);
+      if (s === 0) c.moveTo(ix, iy);
+      else c.lineTo(ix, iy);
+    }
+    c.closePath();
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.65)';
+    c.lineWidth = 1;
+    c.stroke();
+    return;
+  }
+
+  if (skinKey === 'crown') {
+    c.beginPath();
+    c.arc(px, py, nr, 0, Math.PI * 2);
+    const domeGrd = c.createRadialGradient(specX, specY, 1, px, py, nr);
+    domeGrd.addColorStop(0, '#fff7cc');
+    domeGrd.addColorStop(0.35, '#feca57');
+    domeGrd.addColorStop(0.8, '#d4af37');
+    domeGrd.addColorStop(1, '#6b4704');
+    c.fillStyle = domeGrd;
+    c.fill();
+    c.lineWidth = 1.6;
+    c.strokeStyle = 'rgba(255,255,255,0.65)';
+    c.stroke();
+
+    const cw = nr * 0.58, ch = nr * 0.44;
+    c.beginPath();
+    c.moveTo(px - cw, py + ch * 0.72);
+    c.lineTo(px - cw * 1.05, py - ch * 0.5);
+    c.lineTo(px - cw * 0.38, py + ch * 0.06);
+    c.lineTo(px, py - ch * 0.88);
+    c.lineTo(px + cw * 0.38, py + ch * 0.06);
+    c.lineTo(px + cw * 1.05, py - ch * 0.5);
+    c.lineTo(px + cw, py + ch * 0.72);
+    c.closePath();
+    c.fillStyle = '#fff5c0';
+    c.fill();
+    c.lineWidth = 1.3;
+    c.strokeStyle = '#7c4d03';
+    c.stroke();
+    return;
+  }
+
+  if (skinKey === 'neon') {
+    c.beginPath();
+    c.arc(px, py, nr, 0, Math.PI * 2);
+    const obsGrd = c.createRadialGradient(px, py, nr * 0.15, px, py, nr);
+    obsGrd.addColorStop(0, '#00f2fe');
+    obsGrd.addColorStop(0.48, '#0f2027');
+    obsGrd.addColorStop(1, '#070b14');
+    c.fillStyle = obsGrd;
+    c.fill();
+    c.lineWidth = 1.8;
+    c.strokeStyle = '#00f2fe';
+    c.stroke();
+
+    c.beginPath();
+    c.arc(px, py, nr * 0.44, 0, Math.PI * 2);
+    c.shadowColor = '#00f2fe';
+    c.shadowBlur = 10;
+    c.fillStyle = '#e0ffff';
+    c.fill();
+    c.shadowBlur = 0;
+    return;
+  }
+
+  if (skinKey === 'alien') {
+    c.beginPath();
+    c.arc(px, py, nr, 0, Math.PI * 2);
+    const orbGrd = c.createRadialGradient(specX, specY, 1, px, py, nr);
+    orbGrd.addColorStop(0, '#b8ff9e');
+    orbGrd.addColorStop(0.35, '#1dd1a1');
+    orbGrd.addColorStop(0.75, '#0b5345');
+    orbGrd.addColorStop(1, '#051b16');
+    c.fillStyle = orbGrd;
+    c.fill();
+    c.lineWidth = 1.6;
+    c.strokeStyle = 'rgba(184, 255, 158, 0.75)';
+    c.stroke();
+
+    c.beginPath();
+    c.ellipse(px, py, nr * 0.2, nr * 0.55, 0, 0, Math.PI * 2);
+    c.fillStyle = '#07100c';
+    c.fill();
+    c.beginPath();
+    c.arc(specX, specY, nr * 0.22, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.fill();
+    return;
+  }
+
+  // Default Metallic Pin Dome / Knob
+  c.beginPath();
+  c.arc(px, py, nr, 0, Math.PI * 2);
+  const domeGrd = c.createRadialGradient(specX, specY, 1, px, py, nr);
+  domeGrd.addColorStop(0, '#ffffff');
+  domeGrd.addColorStop(0.2, '#f1f2f6');
+  domeGrd.addColorStop(0.5, baseColor);
+  domeGrd.addColorStop(0.85, shadeColor(baseColor, -38));
+  domeGrd.addColorStop(1, '#1e272e');
+  c.fillStyle = domeGrd;
+  c.fill();
+  c.lineWidth = 1.8;
+  c.strokeStyle = isFixed ? 'rgba(255, 225, 130, 0.55)' : 'rgba(255, 255, 255, 0.4)';
+  c.stroke();
+
+  c.beginPath();
+  c.arc(specX, specY, nr * 0.32, 0, Math.PI * 2);
+  c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  c.fill();
+}
+
+function drawPinPreview(c, w, h, skinKey) {
+  c.clearRect(0, 0, w, h);
+  const px = w * 0.5, py = h * 0.5, nr = Math.min(w, h) * 0.31;
+  c.save();
+  c.beginPath();
+  c.ellipse(px, py + nr * 0.5, nr * 1.2, nr * 0.52, 0, 0, Math.PI * 2);
+  c.fillStyle = 'rgba(0,0,0,0.45)';
+  c.fill();
+
+  c.beginPath();
+  c.arc(px, py, nr + 4.5, 0, Math.PI * 2);
+  const ringGrd = c.createLinearGradient(px - nr, py - nr, px + nr, py + nr);
   ringGrd.addColorStop(0, '#2d3436');
   ringGrd.addColorStop(0.35, '#dfe4ea');
   ringGrd.addColorStop(0.65, '#747d8c');
   ringGrd.addColorStop(1, '#1e272e');
-  ctx.fillStyle = ringGrd;
+  c.fillStyle = ringGrd;
+  c.fill();
+
+  drawPinDomeShader(c, px, py, nr, '#ff6b6b', skinKey, 0.4, px - nr * 0.35, py - nr * 0.35, false);
+  c.restore();
+}
+
+function drawMetallicPin(n, ni) {
+  const lift = n.lift || 0;
+  const sc = nodeScales[ni] || 1;
+  const breathe = 1 + Math.sin(gameTime * 2 + ni * 0.5) * 0.02;
+  const s = sc * breathe;
+  const nr = n.r * s;
+  const extrudeH = 7 + lift * 4;
+  const px = n.x;
+  const baseY = n.y - lift * 10;
+  const py = baseY - extrudeH;
+
+  ctx.save();
+  // 1. Dynamic Drop Shadow onto the board (pushes down-right, widens, and softens as pin lifts)
+  const shOffX = lift * 8;
+  const shOffY = 6 + lift * 18;
+  const shRx = nr * (1.25 + lift * 0.35);
+  const shRy = nr * (0.55 + lift * 0.22);
+  const shAlpha = (0.55 - lift * 0.27).toFixed(3);
+  ctx.beginPath();
+  ctx.ellipse(n.x + shOffX, n.y + shOffY, shRx, shRy, 0, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(0, 0, 0, ${shAlpha})`;
   ctx.fill();
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+
+  // 2. Metallic Ring Base (or Heavy Brass Bolted Collar for fixed anchor nodes) anchored at baseY
+  if (n.isFixed) {
+    const collarR = nr + 8.5;
+    ctx.beginPath();
+    ctx.arc(px, baseY, collarR, 0, Math.PI * 2);
+    const brassGrd = ctx.createLinearGradient(px - collarR, baseY - collarR, px + collarR, baseY + collarR);
+    brassGrd.addColorStop(0, '#5c3d0e');
+    brassGrd.addColorStop(0.28, '#f6d365');
+    brassGrd.addColorStop(0.55, '#c48f22');
+    brassGrd.addColorStop(0.82, '#8a5a10');
+    brassGrd.addColorStop(1, '#3b2404');
+    ctx.fillStyle = brassGrd;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(25, 14, 2, 0.85)';
+    ctx.stroke();
+
+    // 4 tiny screw heads around the brass collar rim
+    const screwDist = nr + 4.4;
+    const screwR = Math.max(1.8, nr * 0.13);
+    for (let k = 0; k < 4; k++) {
+      const ang = (Math.PI / 4) + k * (Math.PI / 2);
+      const sx = px + Math.cos(ang) * screwDist;
+      const sy = baseY + Math.sin(ang) * screwDist;
+      ctx.beginPath();
+      ctx.arc(sx, sy, screwR, 0, Math.PI * 2);
+      const scGrd = ctx.createRadialGradient(sx - screwR * 0.3, sy - screwR * 0.3, 0.3, sx, sy, screwR);
+      scGrd.addColorStop(0, '#fff6cc');
+      scGrd.addColorStop(0.5, '#b8860b');
+      scGrd.addColorStop(1, '#3d2506');
+      ctx.fillStyle = scGrd;
+      ctx.fill();
+      ctx.lineWidth = 0.6;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.stroke();
+
+      // Screw slot
+      ctx.beginPath();
+      ctx.moveTo(sx - screwR * 0.55, sy - screwR * 0.35);
+      ctx.lineTo(sx + screwR * 0.55, sy + screwR * 0.35);
+      ctx.strokeStyle = 'rgba(30, 18, 4, 0.8)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+  } else {
+    ctx.beginPath();
+    ctx.arc(px, baseY, nr + 6, 0, Math.PI * 2);
+    const ringGrd = ctx.createLinearGradient(px - nr, baseY - nr, px + nr, baseY + nr);
+    ringGrd.addColorStop(0, '#2d3436');
+    ringGrd.addColorStop(0.35, '#dfe4ea');
+    ringGrd.addColorStop(0.65, '#747d8c');
+    ringGrd.addColorStop(1, '#1e272e');
+    ctx.fillStyle = ringGrd;
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.stroke();
+  }
+
+  // 2b. 3D Extruded Cylindrical Side Wall beneath the dome
+  ctx.beginPath();
+  ctx.moveTo(px - nr, py);
+  ctx.lineTo(px - nr, baseY);
+  ctx.arc(px, baseY, nr, Math.PI, 0, true);
+  ctx.lineTo(px + nr, py);
+  ctx.closePath();
+  const stemGrd = ctx.createLinearGradient(px - nr, py, px + nr, py);
+  stemGrd.addColorStop(0, shadeColor(n.color, -55));
+  stemGrd.addColorStop(0.35, shadeColor(n.color, -15));
+  stemGrd.addColorStop(1, shadeColor(n.color, -70));
+  ctx.fillStyle = stemGrd;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
   ctx.stroke();
 
-  // 3. Shiny Metallic Pin Dome / Knob
-  ctx.beginPath();
-  ctx.arc(n.x, n.y, nr, 0, Math.PI * 2);
-  const domeGrd = ctx.createRadialGradient(n.x - nr * 0.35, n.y - nr * 0.35, 1, n.x, n.y, nr);
-  domeGrd.addColorStop(0, '#ffffff');
-  domeGrd.addColorStop(0.2, '#f1f2f6');
-  domeGrd.addColorStop(0.5, n.color);
-  domeGrd.addColorStop(0.85, shadeColor(n.color, -38));
-  domeGrd.addColorStop(1, '#1e272e');
-  ctx.fillStyle = domeGrd;
-  ctx.fill();
-  ctx.lineWidth = 1.8;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-  ctx.stroke();
+  // 3. Shiny Metallic Pin Dome / Knob with velocity-based 3D tilt/specular shift
+  const tiltX = Math.max(-0.24, Math.min(0.24, (n.vx || 0) * 0.00045));
+  const tiltY = Math.max(-0.24, Math.min(0.24, (n.vy || 0) * 0.00045));
+  const specX = px - nr * (0.35 - tiltX);
+  const specY = py - nr * (0.35 - tiltY);
 
-  // 4. Glossy Specular Hotspot Highlight
-  ctx.beginPath();
-  ctx.arc(n.x - nr * 0.35, n.y - nr * 0.35, nr * 0.32, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.fill();
+  drawPinDomeShader(ctx, px, py, nr, n.color, equippedSkin, gameTime, specX, specY, n.isFixed);
 
   // 5. Soft Rim Bounce Light
   ctx.beginPath();
-  ctx.arc(n.x + nr * 0.28, n.y + nr * 0.28, nr * 0.18, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+  ctx.arc(px + nr * (0.28 + tiltX * 0.5), py + nr * (0.28 + tiltY * 0.5), nr * 0.18, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
   ctx.fill();
 
   if (n.isFixed) {
     ctx.beginPath();
-    ctx.arc(n.x, n.y, nr * 0.55, 0, Math.PI * 2);
+    ctx.arc(px, py, nr * 0.55, 0, Math.PI * 2);
     ctx.fillStyle = '#f1c40f';
     ctx.fill();
     ctx.lineWidth = 1.5;
@@ -824,14 +2827,50 @@ function drawMetallicPin(n, ni) {
     ctx.font = `${Math.floor(nr * 0.75)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('⚓', n.x, n.y);
+    ctx.fillText('⚓', px, py);
   }
 
-  if (equippedSkin !== 'default' && skins[equippedSkin]) {
-    ctx.font = `${nr * 1.5}px Arial`;
+  if (n.twinId != null) {
+    const bx = px + nr * 0.72, by = py - nr * 0.72, br = Math.max(7, nr * 0.45);
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fillStyle = '#0abde3';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.font = `${Math.floor(br * 1.25)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(skins[equippedSkin].icon, n.x, n.y);
+    ctx.fillText('🔗', bx, by);
+  }
+
+  if (colorblindMode) {
+    const label = String((n.id != null ? n.id : ni) + 1);
+    if (n.isFixed) {
+      const bx = px - nr * 0.72, by = py - nr * 0.72, br = Math.max(7, nr * 0.42);
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = '#111827';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.font = `800 ${Math.max(9, Math.floor(br * 1.15))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, bx, by + 0.5);
+    } else {
+      ctx.font = `900 ${Math.max(10, Math.floor(nr * 0.85))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
+      ctx.strokeText(label, px, py + 0.5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, px, py + 0.5);
+    }
   }
 
   ctx.restore();
@@ -839,22 +2878,231 @@ function drawMetallicPin(n, ni) {
 
 function shadeColor(color,p){const num=parseInt(color.replace('#',''),16);const r=Math.min(255,Math.max(0,(num>>16)+p));const g=Math.min(255,Math.max(0,((num>>8)&0xFF)+p));const b=Math.min(255,Math.max(0,(num&0xFF)+p));return'#'+(0x1000000+r*0x10000+g*0x100+b).toString(16).slice(1);}
 
+function spawnComboPopup(x,y,text,color){
+  const cx=Math.max(80,Math.min(W-80,x));
+  const cy=Math.max(105,Math.min(H-120,y));
+  floatingPopups.push({x:cx,y:cy,text,color:color||'#feca57',age:0,life:1.0});
+}
+function spawnSolveSpark(x,y){
+  solveSparks.push({x,y,age:0,life:0.45});
+  spawnParticles(x,y,'#1dd1a1',4);
+  spawnParticles(x,y,'#feca57',4);
+}
+function spawnFlyingStars(sx,sy,count){
+  const el=document.getElementById('total-stars');
+  const rect=el?el.getBoundingClientRect():{left:W-60,top:24,width:40,height:24};
+  const tx=rect.left+rect.width/2,ty=rect.top+rect.height/2;
+  const n=Math.min(6,Math.max(1,count));
+  for(let i=0;i<n;i++){
+    flyingStars.push({
+      sx:sx+(Math.random()-0.5)*20,sy:sy+(Math.random()-0.5)*20,
+      tx,ty,age:-i*0.07,life:0.55
+    });
+  }
+}
+function updateEffects(dt){
+  for(let i=floatingPopups.length-1;i>=0;i--){
+    const p=floatingPopups[i];p.age+=dt;p.y-=48*dt;
+    if(p.age>=p.life)floatingPopups.splice(i,1);
+  }
+  for(let i=solveSparks.length-1;i>=0;i--){
+    const s=solveSparks[i];s.age+=dt;
+    if(s.age>=s.life)solveSparks.splice(i,1);
+  }
+  for(let i=flyingStars.length-1;i>=0;i--){
+    const f=flyingStars[i];f.age+=dt;
+    if(f.age>=f.life){
+      const el=document.getElementById('total-stars');
+      if(el){el.style.animation='none';requestAnimationFrame(()=>el.style.animation='badgeBump 0.25s ease');}
+      spawnParticles(f.tx,f.ty,'#feca57',3);
+      flyingStars.splice(i,1);
+    }
+  }
+}
+function drawSolveSparks(){
+  for(const s of solveSparks){
+    const p=Math.min(1,s.age/s.life);
+    const r=6+p*28;
+    const alpha=1-p;
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,r,0,Math.PI*2);
+    const grd=ctx.createRadialGradient(s.x,s.y,r*0.3,s.x,s.y,r);
+    grd.addColorStop(0,'rgba(254,202,87,0)');
+    grd.addColorStop(0.7,'rgba(29,209,161,0.8)');
+    grd.addColorStop(1,'rgba(254,202,87,0.95)');
+    ctx.strokeStyle=grd;
+    ctx.lineWidth=4*(1-p*0.5);
+    ctx.stroke();
+    if(p<0.35){
+      ctx.beginPath();ctx.arc(s.x,s.y,5*(1-p*2.5),0,Math.PI*2);
+      ctx.fillStyle='#ffffff';ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+function drawComboPopups(){
+  for(const p of floatingPopups){
+    const t=p.age/p.life;
+    const alpha=t<0.15?t/0.15:1-((t-0.15)/0.85);
+    const scale=t<0.2?0.7+0.45*(t/0.2):1.15-0.15*((t-0.2)/0.8);
+    ctx.save();
+    ctx.globalAlpha=Math.max(0,alpha);
+    ctx.translate(p.x,p.y);
+    ctx.scale(scale,scale);
+    ctx.font="bold 20px 'Fredoka One', cursive, sans-serif";
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.lineWidth=4;
+    ctx.strokeStyle='rgba(15,12,41,0.9)';
+    ctx.strokeText(p.text,0,0);
+    ctx.fillStyle=p.color;
+    ctx.fillText(p.text,0,0);
+    ctx.restore();
+  }
+}
+function quadBezierPt(ax,ay,cpx,cpy,bx,by,t){const mt=1-t;return{x:mt*mt*ax+2*mt*t*cpx+t*t*bx,y:mt*mt*ay+2*mt*t*cpy+t*t*by};}
+function drawFlyingStars(){
+  for(const f of flyingStars){
+    if(f.age<0)continue;
+    const t=Math.min(1,f.age/f.life);
+    const e=t<0.5?2*t*t:-1+(4-2*t)*t;
+    const mt=1-e;
+    const cpx=(f.sx+f.tx)/2-40,cpy=Math.min(f.sy,f.ty)-50;
+    const px=mt*mt*f.sx+2*mt*e*cpx+e*e*f.tx;
+    const py=mt*mt*f.sy+2*mt*e*cpy+e*e*f.ty;
+    ctx.save();
+    ctx.font='16px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.shadowColor='#feca57';
+    ctx.shadowBlur=8;
+    ctx.fillText('⭐',px,py);
+    ctx.restore();
+  }
+}
+
 function gameLoop(now){
-  const dt=(now-lastFrame)/1000;lastFrame=now;gameTime+=dt;
+  const dt=Math.min(0.033,Math.max(0.001,(now-lastFrame)/1000||0.016));lastFrame=now;gameTime+=dt;
   if(untangleBounce>0)untangleBounce=Math.max(0,untangleBounce-dt*2.5);
-  if(dragNode){const lf=1-Math.pow(0.72,dt*60);dragNode.x+=(dragTargetX-dragNode.x)*lf;dragNode.y+=(dragTargetY-dragNode.y)*lf;markCrossingsDirty();}
+  if(dragNode){
+    const prevDx=dragNode.x,prevDy=dragNode.y;
+    const lf=1-Math.pow(0.72,dt*60);
+    let dx=(dragTargetX-dragNode.x)*lf;
+    let dy=(dragTargetY-dragNode.y)*lf;
+    if(dragNode.twinId!=null){
+      const twin=nodes[dragNode.twinId];
+      if(twin){
+        const minX=20,maxX=W-20,minY=70,maxY=H-80;
+        const ntx=twin.x-dx,nty=twin.y-dy;
+        if(ntx<minX) dx=twin.x-minX;
+        else if(ntx>maxX) dx=twin.x-maxX;
+        if(nty<minY) dy=twin.y-minY;
+        else if(nty>maxY) dy=twin.y-maxY;
+        twin.x-=dx;twin.y-=dy;
+      }
+    }
+    dragNode.x+=dx;dragNode.y+=dy;
+    dragVx=dragNode.x-prevDx;dragVy=dragNode.y-prevDy;
+    const instVx = dragVx / dt;
+    const instVy = dragVy / dt;
+    dragNode.vx = (dragNode.vx || 0) * 0.7 + instVx * 0.3;
+    dragNode.vy = (dragNode.vy || 0) * 0.7 + instVy * 0.3;
+    markCrossingsDirty();
+    if (sfxEnabled && audioCtx && ropes.length) {
+      let maxStretch = 1;
+      for (let i = 0; i < ropes.length; i++) {
+        const r = ropes[i];
+        if (r.a === dragNode.id || r.b === dragNode.id) {
+          const dist = Math.hypot(nodes[r.b].x - nodes[r.a].x, nodes[r.b].y - nodes[r.a].y);
+          const ratio = dist / (r.restDist || 1);
+          if (ratio > maxStretch) maxStretch = ratio;
+        }
+      }
+      if (maxStretch > 1.28) playStretchTick(maxStretch);
+    }
+  }else{
+    dragVx*=0.8;dragVy*=0.8;
+  }
+
+  // Smoothly animate pin lift, velocity decay, and drop spring bounce
+  const liftUpRate = 1 - Math.exp(-16 * dt);
+  const liftDownRate = 1 - Math.exp(-18 * dt);
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    const targetLift = (dragNode === n) ? 1 : 0;
+    const curLift = n.lift || 0;
+    const rate = targetLift > curLift ? liftUpRate : liftDownRate;
+    n.lift = curLift + (targetLift - curLift) * rate;
+    if (Math.abs(targetLift - n.lift) < 0.002) n.lift = targetLift;
+
+    if (dragNode !== n) {
+      n.vx = (n.vx || 0) * Math.exp(-12 * dt);
+      n.vy = (n.vy || 0) * Math.exp(-12 * dt);
+    }
+
+    const sp = dropSprings[n.id];
+    if (sp) {
+      sp.t += dt;
+      const dur = 0.24;
+      const p = Math.min(1, sp.t / dur);
+      if (p < 0.45) {
+        const k = p / 0.45;
+        const ease = 1 - Math.pow(1 - k, 2);
+        nodeScales[n.id] = sp.startScale + (0.94 - sp.startScale) * ease;
+      } else if (p < 1) {
+        const k = (p - 0.45) / 0.55;
+        const ease = 1 - Math.pow(1 - k, 2);
+        nodeScales[n.id] = 0.94 + (1.0 - 0.94) * ease;
+      } else {
+        nodeScales[n.id] = 1;
+        delete dropSprings[n.id];
+      }
+    } else {
+      nodeScales[n.id] = 1 + n.lift * 0.22;
+    }
+  }
+  updateRopes(dt);
+  if (snipFlash) {
+    snipFlash.t += dt;
+    if (snipFlash.t >= snipFlash.dur) {
+      const idx = snipFlash.edgeIdx;
+      snipFlash = null;
+      completeSnip(idx);
+    }
+  }
+  if (pegSnapAnim) {
+    pegSnapAnim.t += dt;
+    const p = Math.min(1, pegSnapAnim.t / pegSnapAnim.dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const sn = pegSnapAnim.node;
+    sn.x = pegSnapAnim.sx + (pegSnapAnim.tx - pegSnapAnim.sx) * ease;
+    sn.y = pegSnapAnim.sy + (pegSnapAnim.ty - pegSnapAnim.sy) * ease;
+    markCrossingsDirty();
+    if (p >= 1) {
+      pegSnapAnim = null;
+      sndPegClack();
+      spawnRingParticles(sn.x, sn.y, '#48dbfb');
+      checkWin(sn);
+    }
+  }
+  if (tutorialDismissing && tutorialFade > 0) {
+    tutorialFade = Math.max(0, tutorialFade - dt * 3.5);
+  }
   
   if(gameMode === 'timeattack' && !solved) {
       timeRemaining -= dt;
       if(timeRemaining <= 0) {
           timeRemaining = 0;
           solved = true; // freeze game
+          updateUndoUI();
           showGameOver();
       }
       document.getElementById('timer-badge').textContent = '⏳ ' + Math.ceil(timeRemaining) + 's';
   }
   
-  updateParticles(dt);updateConfetti();draw();requestAnimationFrame(gameLoop);
+  updateParticles(dt);updateEffects(dt);updateConfetti();draw();requestAnimationFrame(gameLoop);
 }
 
 function getPos(e){const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY};}
@@ -862,15 +3110,123 @@ function findNode(x,y){for(let i=nodes.length-1;i>=0;i--){const dx=x-nodes[i].x,
 canvas.addEventListener('mousedown',onDown);canvas.addEventListener('mousemove',onMove);canvas.addEventListener('mouseup',onUp);
 canvas.addEventListener('touchstart',onDown,{passive:false});canvas.addEventListener('touchmove',onMove,{passive:false});canvas.addEventListener('touchend',onUp);
 
-function onDown(e){e.preventDefault();if(solved)return;initAudio();const p=getPos(e);let n=findNode(p.x,p.y);if(n){if(n.isFixed){hapticVibrate(15);return;} dragNode=n; sndPickup();nodeScales[dragNode.id]=1.2;prevCrossings=countCrossings();dragTargetX=dragNode.x;dragTargetY=dragNode.y;}}
-function onMove(e){e.preventDefault();if(!dragNode||solved)return;const p=getPos(e);dragTargetX=Math.max(20,Math.min(W-20,p.x));dragTargetY=Math.max(70,Math.min(H-80,p.y));if(Math.random()>0.8)spawnParticles(dragNode.x,dragNode.y,dragNode.color,1);}
-function onUp(e){if(dragNode&&!solved){nodeScales[dragNode.id]=1;sndDrop();if(gameMode!=='zen')moves++;updateMovesUI();checkWin();}dragNode=null;}
+function findNearestFreeSlot(x, y, excludeNode) {
+  if (!boardSlots || !boardSlots.length) return null;
+  let best = null, bestD = Infinity;
+  for (let i = 0; i < boardSlots.length; i++) {
+    const sl = boardSlots[i];
+    let occupied = false;
+    for (let j = 0; j < nodes.length; j++) {
+      const m = nodes[j];
+      if (m === excludeNode) continue;
+      if (Math.hypot(m.x - sl.x, m.y - sl.y) < 14) {
+        occupied = true;
+        break;
+      }
+    }
+    if (occupied) continue;
+    const d = Math.hypot(sl.x - x, sl.y - y);
+    if (d < bestD) {
+      bestD = d;
+      best = sl;
+    }
+  }
+  return best;
+}
 
-function checkWin() {
+function onDown(e){
+  e.preventDefault();
+  if(solved || undoAnimating || pegSnapAnim)return;
+  initAudio();
+  const p=getPos(e);
+  let n=findNode(p.x,p.y);
+  if(n){
+    if(n.isFixed){hapticVibrate(15);return;}
+    const twin=n.twinId!=null?nodes[n.twinId]:null;
+    undoStack.push({
+      nodeId:n.id,x:n.x,y:n.y,
+      twinId:twin?twin.id:null,twinX:twin?twin.x:null,twinY:twin?twin.y:null
+    });
+    updateUndoUI();
+    dragNode=n;
+    delete dropSprings[dragNode.id];
+    sndPickup();
+    prevCrossings=countCrossings();
+    prevCrossingPoints=cachedCrossingPoints.map(pt=>({x:pt.x,y:pt.y}));
+    dragTargetX=dragNode.x;
+    dragTargetY=dragNode.y;
+  }
+}
+function onMove(e){e.preventDefault();if(!dragNode||solved)return;const p=getPos(e);dragTargetX=Math.max(20,Math.min(W-20,p.x));dragTargetY=Math.max(70,Math.min(H-80,p.y));if(Math.random()>0.8)spawnParticles(dragNode.x,dragNode.y,dragNode.color,1);}
+function onUp(e){
+  if(dragNode&&!solved){
+    const movedNode=dragNode;
+    dropSprings[dragNode.id]={t:0,startScale:1+(dragNode.lift||0)*0.22};
+    if(gameMode!=='zen')moves++;
+    updateMovesUI();
+    if(level===1 && !tutorialDone && moves>=1) dismissTutorial();
+    if(isPegSlotLevel && boardSlots.length){
+      const slot=findNearestFreeSlot(movedNode.x,movedNode.y,movedNode);
+      if(slot){
+        pegSnapAnim={node:movedNode,sx:movedNode.x,sy:movedNode.y,tx:slot.x,ty:slot.y,t:0,dur:0.11};
+      } else {
+        sndDrop();
+        checkWin(movedNode);
+      }
+    } else {
+      sndDrop();
+      checkWin(movedNode);
+    }
+  }
+  dragNode=null;
+}
+
+function checkWin(sourceNode) {
+    const activeNode=sourceNode||dragNode;
     const nc=countCrossings();
-    if(nc<prevCrossings){sndUncross();spawnRingParticles(dragNode.x,dragNode.y,'#1dd1a1');spawnParticles(dragNode.x,dragNode.y,dragNode.color,12);}
+    const crossingsReduced=prevCrossings-nc;
+    if(crossingsReduced>0){
+      sndUncross();
+      if(activeNode){
+        spawnRingParticles(activeNode.x,activeNode.y,'#1dd1a1');
+        spawnParticles(activeNode.x,activeNode.y,activeNode.color,12);
+      }
+      for(const oldPt of prevCrossingPoints){
+        const stillExists=cachedCrossingPoints.some(np=>Math.hypot(np.x-oldPt.x,np.y-oldPt.y)<18);
+        if(!stillExists) spawnSolveSpark(oldPt.x,oldPt.y);
+      }
+      if(crossingsReduced>=2){
+        const bonus=crossingsReduced===2?1:crossingsReduced===3?2:3;
+        const label=crossingsReduced===2?'DOUBLE! +1 ⭐':crossingsReduced===3?'TRIPLE! +2 ⭐':'MEGA UNCROSS! +3 ⭐';
+        const px=activeNode?activeNode.x:W/2;
+        const py=activeNode?activeNode.y-24:H/2;
+        spawnComboPopup(px,py,label,crossingsReduced>=4?'#ff9ff3':'#feca57');
+        totalStars+=bonus;
+        achStats.combos = (achStats.combos || 0) + 1;
+        if(achStats.combos >= 5) unlockAchievement('combo_master');
+        saveState();
+        spawnFlyingStars(px,py,bonus);
+        hapticVibrate(45);
+      }
+    } else if (crossingsReduced < 0) {
+      comboStep = 0;
+    }
     prevCrossings=nc;
-    if(nc===0){solved=true;untangleBounce=1.0;showWin();}
+    prevCrossingPoints=cachedCrossingPoints.map(pt=>({x:pt.x,y:pt.y}));
+    updateScissorsUI();
+    if(nc===0){
+      solved=true;
+      untangleBounce=1.0;
+      if(level===1) dismissTutorial();
+      updateUndoUI();
+      updateScissorsUI();
+      showWin();
+    } else if(isBossLevel && moves>=maxMoves){
+      solved=true;
+      updateUndoUI();
+      updateScissorsUI();
+      showOutOfMoves();
+    }
 }
 
 function getChapterForLevel(lvl) {
@@ -887,16 +3243,45 @@ function loadLevel(lvl){
   if(gameMode === 'classic' && lvl > unlockedLevels) {
       unlockedLevels = lvl;
   }
+  if(lvl >= 51 || unlockedLevels >= 51) unlockAchievement('chapter_champion');
   saveState();
   const data=buildLevel(lvl);nodes=data.nodes;edges=data.edges;solvedPositions=data.solvedPositions;
-  moves=0;solved=false;hintsLeft=2;hintNode=null;markCrossingsDirty();prevCrossings=countCrossings();nodeScales={};particles=[];
-  
-  if(gameMode === 'daily') {
-      document.getElementById('level-badge').textContent='Daily Puzzle';
-  } else if(gameMode === 'zen') {
-      document.getElementById('level-badge').textContent='Lv '+lvl+' • Zen';
+  boardSlots=data.boardSlots||[];isPegSlotLevel=!!data.pegMode;
+  initRopes();
+  isBossLevel=(gameMode==='classic' && lvl%10===0);
+  maxMoves=isBossLevel?(nodes.length*2+4):0;
+  document.getElementById('boss-badge').style.display=isBossLevel?'inline-block':'none';
+  moves=0;solved=false;hintsLeft=2;hintNode=null;undoStack=[];undoAnimating=false;usedHintThisLevel=false;
+  scissorsLeft=1;snipFlash=null;pegSnapAnim=null;pendingAdReward='hint';
+  comboStep=0;winRippleStart=0;
+  floatingPopups=[];solveSparks=[];flyingStars=[];
+  markCrossingsDirty();prevCrossings=countCrossings();
+  prevCrossingPoints=cachedCrossingPoints.map(pt=>({x:pt.x,y:pt.y}));
+  nodeScales={};dropSprings={};particles=[];
+  updateUndoUI();
+
+  try{tutorialDone=(localStorage.getItem('kt_tutorial_done')==='1');}catch(e){tutorialDone=false;}
+  const tutBanner=document.getElementById('tutorial-banner');
+  if(lvl===1 && !tutorialDone){
+    tutorialNodeIdx=findBestHintNode();
+    tutorialFade=1;
+    tutorialDismissing=false;
+    tutorialStartTime=performance.now();
+    if(tutBanner) tutBanner.classList.add('show');
   } else {
-      document.getElementById('level-badge').textContent='Lv '+lvl+'/1000+ • '+SHAPE_LABEL[currentShape];
+    tutorialNodeIdx=-1;
+    tutorialDismissing=false;
+    if(tutBanner) tutBanner.classList.remove('show');
+  }
+  
+  const pegTag=isPegSlotLevel?' <span class="peg-slot-tag">🕳️ PEG SLOTS</span>':'';
+  const lvlBadge=document.getElementById('level-badge');
+  if(gameMode === 'daily') {
+      lvlBadge.innerHTML='Daily Puzzle'+pegTag;
+  } else if(gameMode === 'zen') {
+      lvlBadge.innerHTML='Lv '+lvl+' • Zen'+pegTag;
+  } else {
+      lvlBadge.innerHTML='Lv '+lvl+'/1000+ • '+SHAPE_LABEL[currentShape]+pegTag;
   }
   
   previewUntil=performance.now()+1600;
@@ -907,6 +3292,7 @@ function loadLevel(lvl){
   document.getElementById('win-screen').classList.remove('show');
   document.getElementById('hint-btn').disabled=(gameMode==='timeattack');
   updateHintUI();
+  updateScissorsUI();
   
   if(gameMode === 'timeattack') {
       timeRemaining = Math.max(30, Math.min(120, 60 + Math.floor(nodes.length * 2.5) - Math.min(25, Math.floor(lvl * 0.05))));
@@ -916,6 +3302,7 @@ function loadLevel(lvl){
   }
   
   const cx=W/2,cy=H/2;
+  snapRopesToPoint(cx,cy);
   nodes.forEach((n,i)=>{const tx=n.x,ty=n.y;n.x=cx;n.y=cy;const delay=i*40,st=performance.now()+delay;
     function anim(now){const t=Math.min(1,(now-st)/400);if(t<0){requestAnimationFrame(anim);return;}const e=1-Math.pow(1-t,3);n.x=cx+(tx-cx)*e;n.y=cy+(ty-cy)*e;if(t<1)requestAnimationFrame(anim);}
     requestAnimationFrame(anim);});
@@ -937,23 +3324,68 @@ function showGameOver() {
   document.getElementById('win-msg').textContent = 'You ran out of time!';
   document.getElementById('stars-row').style.display = 'none';
   document.getElementById('next-lvl-btn').style.display = 'none';
+  document.getElementById('double-stars-btn').style.display = 'none';
   document.getElementById('retry-btn').style.display = 'inline-block';
+  const shareBtn = document.getElementById('share-btn');
+  if (shareBtn) shareBtn.style.display = 'none';
   const chapterBanner = document.getElementById('win-chapter-banner');
   if(chapterBanner) chapterBanner.style.display = 'none';
   document.getElementById('win-screen').classList.add('show');
+  updateUndoUI();
+}
+
+function showOutOfMoves() {
+  sndReset();
+  document.getElementById('win-title').textContent = 'Out of Moves!';
+  document.getElementById('win-msg').textContent = `Boss Level limit (${maxMoves} moves) reached!`;
+  document.getElementById('stars-row').style.display = 'none';
+  document.getElementById('next-lvl-btn').style.display = 'none';
+  document.getElementById('double-stars-btn').style.display = 'none';
+  document.getElementById('retry-btn').style.display = 'inline-block';
+  const shareBtn = document.getElementById('share-btn');
+  if (shareBtn) shareBtn.style.display = 'none';
+  const chapterBanner = document.getElementById('win-chapter-banner');
+  if(chapterBanner) chapterBanner.style.display = 'none';
+  document.getElementById('win-screen').classList.add('show');
+  updateUndoUI();
+}
+
+function shareWinScore() {
+  initAudio(); sndClick();
+  const msg = lastWinShareText || `🪢 I'm playing Knot Twisted (Level ${level})! Can you untangle it?`;
+  if (window.AndroidBridge && window.AndroidBridge.shareScore) {
+    window.AndroidBridge.shareScore(msg);
+  } else if (navigator.share) {
+    navigator.share({ title: 'Knot Twisted', text: msg }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => {
+      if (typeof showToast === 'function') showToast('Score copied to clipboard!', 'success');
+    }).catch(() => {});
+  }
 }
 
 function showWin(){
+  winRippleStart = performance.now();
+  untangleBounce = 1.0;
   sndWin();launchConfetti();
-  document.getElementById('win-title').textContent = 'Untangled!';
+  document.getElementById('win-title').textContent = isBossLevel ? 'Boss Defeated!' : 'Untangled!';
   document.getElementById('win-msg').textContent = 'Level ' + level + ' / 1000+ Solved • ' + (gameMode==='zen'?'Relaxed':moves+' moves');
   document.getElementById('stars-row').style.display = 'flex';
   document.getElementById('next-lvl-btn').style.display = 'inline-block';
   document.getElementById('retry-btn').style.display = 'none';
+  const shareBtn = document.getElementById('share-btn');
+  if (shareBtn) shareBtn.style.display = 'inline-block';
   
+  const bossBonus = (isBossLevel && moves <= maxMoves) ? 5 : 0;
   const chapterBanner = document.getElementById('win-chapter-banner');
   if(chapterBanner) {
-    if(level % 50 === 0) {
+    if(bossBonus > 0 && level % 50 === 0) {
+      chapterBanner.style.display = 'block';
+      chapterBanner.textContent = `👑 Boss Defeated! +5 Bonus ⭐ • 🎉 Chapter ${level/50} Mastered!`;
+    } else if(bossBonus > 0) {
+      chapterBanner.style.display = 'block';
+      chapterBanner.textContent = `👑 Boss Defeated within ${maxMoves} moves! +5 Bonus ⭐`;
+    } else if(level % 50 === 0) {
       chapterBanner.style.display = 'block';
       chapterBanner.textContent = `🎉 Chapter ${level/50} Mastered! Next Chapter Unlocked!`;
     } else {
@@ -976,10 +3408,55 @@ function showWin(){
           totalStars += (earned - prevEarned);
           levelStars[level] = earned;
       }
+      if(bossBonus > 0) {
+          totalStars += bossBonus;
+      }
       if(gameMode === 'classic' && level >= unlockedLevels) {
           unlockedLevels = level + 1;
       }
       saveState();
+  }
+
+  lastWinEarnedStars = earned;
+  doubleStarsClaimed = false;
+  claimingDoubleStars = false;
+  const dblBtn = document.getElementById('double-stars-btn');
+  if(dblBtn) {
+      const canShowAd = earned > 0 && !!window.AndroidBridge && navigator.onLine !== false;
+      if(canShowAd) {
+          dblBtn.style.display = 'inline-block';
+          dblBtn.disabled = false;
+          dblBtn.textContent = `🎬 Claim 2x Stars (+${earned} ⭐)`;
+      } else {
+          dblBtn.style.display = 'none';
+      }
+  }
+
+  // Achievement checks on win
+  if(level === 1) unlockAchievement('first_untangle');
+  if(isBossLevel) {
+      achStats.bossWins = (achStats.bossWins || 0) + 1;
+      if(achStats.bossWins >= 3) unlockAchievement('boss_slayer');
+  }
+  if(!usedHintThisLevel) {
+      achStats.noHintWins = (achStats.noHintWins || 0) + 1;
+      if(achStats.noHintWins >= 10) unlockAchievement('sharp_mind');
+  }
+  if(unlockedLevels >= 51 || level >= 51) unlockAchievement('chapter_champion');
+  if(gameMode === 'timeattack' && timeRemaining > 20) unlockAchievement('speed_runner');
+  if(gameMode === 'zen') {
+      achStats.zenWins = (achStats.zenWins || 0) + 1;
+      if(achStats.zenWins >= 5) unlockAchievement('zen_seeker');
+  }
+  saveState();
+
+  const starText = gameMode === 'zen' ? '🧘 Zen' : '⭐'.repeat(Math.max(1, earned));
+  if (isBossLevel) {
+    lastWinShareText = `👑 I defeated Boss Level ${level} in Knot Twisted in ${moves} moves (${starText})! Can you untangle it? 🪢`;
+  } else if (gameMode === 'zen') {
+    lastWinShareText = `🧘 I untangled Level ${level} in Zen Mode in Knot Twisted! 🪢`;
+  } else {
+    lastWinShareText = `🪢 I untangled Level ${level} in Knot Twisted in ${moves} moves (${starText})! Can you beat my score?`;
   }
   
   setTimeout(()=>{document.getElementById('win-screen').classList.add('show');
@@ -996,47 +3473,163 @@ function startGame(mode){
     initAudio();sndClick();
     document.getElementById('start-screen').classList.remove('show');
     gameMode = mode;
+    if(mode === 'zen') startZenDrone();
+    else stopZenDrone();
     if(mode === 'daily') loadLevel(10);
     else loadLevel(unlockedLevels);
 }
 
 function goHome() {
     initAudio();sndClick();
+    stopZenDrone();
+    const tutBanner=document.getElementById('tutorial-banner');
+    if(tutBanner) tutBanner.classList.remove('show');
     document.getElementById('win-screen').classList.remove('show');
     document.getElementById('start-screen').classList.add('show');
 }
 
 // ==================== SHOP & LEVELS UI ====================
-function openShop() {
-    initAudio();sndClick();
-    let grid = document.getElementById('shop-grid');
+function switchShopTab(tab) {
+    initAudio(); sndClick();
+    currentShopTab = tab;
+    document.querySelectorAll('.shop-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    renderShopGrid();
+}
+
+function renderShopGrid() {
+    const starsEl = document.getElementById('shop-stars');
+    if (starsEl) starsEl.textContent = '⭐ ' + totalStars;
+    const grid = document.getElementById('shop-grid');
+    if (!grid) return;
     grid.innerHTML = '';
-    for(let k in skins) {
-        let sk = skins[k];
-        let div = document.createElement('div');
-        div.className = 'shop-item' + (sk.owned ? ' owned' : '') + (equippedSkin === k ? ' equipped' : '');
-        div.innerHTML = `<div class="shop-icon">${sk.icon}</div><div>${sk.owned ? 'Select' : '⭐ '+sk.price}</div>`;
-        div.onclick = () => buyOrEquipSkin(k);
-        grid.appendChild(div);
+    grid.classList.toggle('boards-grid', currentShopTab === 'boards');
+
+    const previewDpr = Math.min(2, window.devicePixelRatio || 1);
+
+    if (currentShopTab === 'boards') {
+        for (let key in BOARD_THEMES) {
+            let th = BOARD_THEMES[key];
+            let div = document.createElement('div');
+            div.className = 'shop-item' + (th.owned ? ' owned' : '') + (equippedBoardTheme === key ? ' equipped' : '');
+            div.innerHTML = `<div class="theme-swatch" style="background:${th.swatch}"></div><div class="shop-item-name">${th.name}</div><div class="shop-item-status">${equippedBoardTheme === key ? 'Equipped' : (th.owned ? 'Select' : '⭐ ' + th.price)}</div>`;
+            div.onclick = () => selectBoardTheme(key);
+            grid.appendChild(div);
+        }
+    } else if (currentShopTab === 'ropes') {
+        for (let k in ROPE_STYLES) {
+            let rp = ROPE_STYLES[k];
+            let div = document.createElement('div');
+            div.className = 'shop-item' + (rp.owned ? ' owned' : '') + (equippedRope === k ? ' equipped' : '');
+            const c = document.createElement('canvas');
+            c.className = 'shop-preview-canvas';
+            c.width = Math.round(54 * previewDpr);
+            c.height = Math.round(54 * previewDpr);
+            const pctx = c.getContext('2d');
+            pctx.setTransform(previewDpr, 0, 0, previewDpr, 0, 0);
+            drawRopePreview(pctx, 54, 54, k);
+            div.appendChild(c);
+            const nameEl = document.createElement('div');
+            nameEl.className = 'shop-item-name';
+            nameEl.textContent = rp.name;
+            const statusEl = document.createElement('div');
+            statusEl.className = 'shop-item-status';
+            statusEl.textContent = equippedRope === k ? 'Equipped' : (rp.owned ? 'Select' : '⭐ ' + rp.price);
+            div.appendChild(nameEl);
+            div.appendChild(statusEl);
+            div.onclick = () => buyOrEquipRope(k);
+            grid.appendChild(div);
+        }
+    } else {
+        for (let k in PIN_SKINS) {
+            let sk = PIN_SKINS[k];
+            let div = document.createElement('div');
+            div.className = 'shop-item' + (sk.owned ? ' owned' : '') + (equippedSkin === k ? ' equipped' : '');
+            const c = document.createElement('canvas');
+            c.className = 'shop-preview-canvas';
+            c.width = Math.round(54 * previewDpr);
+            c.height = Math.round(54 * previewDpr);
+            const pctx = c.getContext('2d');
+            pctx.setTransform(previewDpr, 0, 0, previewDpr, 0, 0);
+            drawPinPreview(pctx, 54, 54, k);
+            div.appendChild(c);
+            const nameEl = document.createElement('div');
+            nameEl.className = 'shop-item-name';
+            nameEl.textContent = sk.name;
+            const statusEl = document.createElement('div');
+            statusEl.className = 'shop-item-status';
+            statusEl.textContent = equippedSkin === k ? 'Equipped' : (sk.owned ? 'Select' : '⭐ ' + sk.price);
+            div.appendChild(nameEl);
+            div.appendChild(statusEl);
+            div.onclick = () => buyOrEquipSkin(k);
+            grid.appendChild(div);
+        }
     }
+}
+
+function openShop() {
+    initAudio(); sndClick();
+    document.querySelectorAll('.shop-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === currentShopTab);
+    });
+    renderShopGrid();
     document.getElementById('shop-screen').classList.add('show');
+}
+function selectBoardTheme(key) {
+    if (!BOARD_THEMES[key]) return;
+    initAudio(); sndClick();
+    if (!BOARD_THEMES[key].owned) {
+        if (totalStars < BOARD_THEMES[key].price) { sndReset(); return; }
+        totalStars -= BOARD_THEMES[key].price;
+        BOARD_THEMES[key].owned = true;
+        sndWin();
+    }
+    equippedBoardTheme = key;
+    boardCacheKey = '';
+    checkCollectorAchievement();
+    saveState();
+    renderShopGrid();
+    if (nodes.length) draw();
+}
+function buyOrEquipRope(k) {
+    initAudio(); sndClick();
+    if (ROPE_STYLES[k].owned) {
+        equippedRope = k;
+        saveState();
+        renderShopGrid();
+        if (nodes.length) draw();
+    } else if (totalStars >= ROPE_STYLES[k].price) {
+        totalStars -= ROPE_STYLES[k].price;
+        ROPE_STYLES[k].owned = true;
+        equippedRope = k;
+        checkCollectorAchievement();
+        saveState();
+        sndWin();
+        renderShopGrid();
+        if (nodes.length) draw();
+    } else {
+        sndReset();
+    }
 }
 function closeShop() { initAudio();sndClick(); document.getElementById('shop-screen').classList.remove('show'); }
 
 function buyOrEquipSkin(k) {
     initAudio();sndClick();
-    if(skins[k].owned) {
+    if(PIN_SKINS[k].owned) {
         equippedSkin = k;
         saveState();
-        openShop();
+        renderShopGrid();
         if(nodes.length) draw();
-    } else if(totalStars >= skins[k].price) {
-        totalStars -= skins[k].price;
-        skins[k].owned = true;
+    } else if(totalStars >= PIN_SKINS[k].price) {
+        totalStars -= PIN_SKINS[k].price;
+        PIN_SKINS[k].owned = true;
         equippedSkin = k;
+        checkCollectorAchievement();
         saveState();
         sndWin(); // Celebrate purchase
-        openShop();
+        renderShopGrid();
+        if(nodes.length) draw();
     } else {
         sndReset(); // Cannot afford
     }
@@ -1108,7 +3701,7 @@ function renderChapterView() {
             starStr = ' ';
         }
         
-        div.innerHTML = `<span class="lvl-num">${i}</span><span class="lvl-stars">${starStr}</span>`;
+        div.innerHTML = `<span class="lvl-num">${i % 10 === 0 ? '👑' + i : i}</span><span class="lvl-stars">${starStr}</span>`;
         
         if(!locked) {
             div.onclick = () => {
@@ -1124,7 +3717,213 @@ function renderChapterView() {
 
 function closeLevels() { initAudio(); sndClick(); document.getElementById('levels-screen').classList.remove('show'); }
 
+// ==================== DAILY STREAK ====================
+function getLocalDateStr(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function initDailyStreak() {
+  const now = new Date();
+  const todayStr = getLocalDateStr(now);
+  const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const yestStr = getLocalDateStr(yest);
+
+  if (lastPlayDate !== todayStr) {
+    streakNewDay = true;
+    if (lastPlayDate === yestStr) {
+      streakCount = Math.max(1, streakCount) + 1;
+    } else {
+      streakCount = 1;
+    }
+    lastPlayDate = todayStr;
+    const dayIdx = (streakCount - 1) % 7;
+    const reward = STREAK_REWARDS[dayIdx];
+    totalStars += reward;
+    saveState();
+    if (dayIdx === 6) {
+      launchConfetti();
+    }
+  } else {
+    if (streakCount < 1) streakCount = 1;
+    streakNewDay = false;
+  }
+  renderStreakUI();
+}
+
+function renderStreakUI() {
+  const pill = document.getElementById('streak-pill');
+  const strip = document.getElementById('streak-strip');
+  if (!pill || !strip) return;
+
+  pill.style.display = 'inline-flex';
+  pill.textContent = `🔥 ${streakCount} Day Streak`;
+
+  if (!streakNewDay) {
+    strip.style.display = 'none';
+    return;
+  }
+
+  const activeIdx = (streakCount - 1) % 7;
+  strip.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const cell = document.createElement('div');
+    const cls = i < activeIdx ? 'claimed' : (i === activeIdx ? 'today' : '');
+    cell.className = 'streak-day' + (cls ? ' ' + cls : '');
+    cell.innerHTML = `<span class="sd-num">D${i + 1}</span><span class="sd-val">+${STREAK_REWARDS[i]}⭐</span>`;
+    strip.appendChild(cell);
+  }
+  strip.style.display = 'grid';
+}
+
+// ==================== ACHIEVEMENTS & TOASTS ====================
+function getOwnedShopCount() {
+  let count = 0;
+  for (const k in PIN_SKINS) if (k !== 'default' && PIN_SKINS[k].owned) count++;
+  for (const k in ROPE_STYLES) if (k !== 'silk' && ROPE_STYLES[k].owned) count++;
+  for (const k in BOARD_THEMES) if (k !== 'midnight' && BOARD_THEMES[k].owned) count++;
+  return count;
+}
+
+function checkCollectorAchievement() {
+  if (getOwnedShopCount() >= 3) {
+    unlockAchievement('collector');
+  }
+}
+
+function unlockAchievement(id) {
+  if (unlockedAchievements[id]) return;
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (!ach) return;
+  unlockedAchievements[id] = true;
+  totalStars += ach.reward;
+  saveState();
+  showAchievementToast(ach);
+}
+
+function showAchievementToast(ach) {
+  const region = document.getElementById('toast-region');
+  const live = document.getElementById('toast-live');
+  const msg = `Trophy Unlocked: ${ach.title} (+${ach.reward} ⭐)`;
+  if (typeof document.ariaNotify === 'function') {
+    document.ariaNotify(msg);
+  } else if (live) {
+    live.textContent = msg;
+  }
+  if (!region) return;
+
+  const toast = document.createElement('div');
+  toast.className = 'ach-toast';
+  toast.setAttribute('popover', 'manual');
+  toast.innerHTML = `
+    <div class="ach-toast-icon">${ach.icon}</div>
+    <div class="ach-toast-body">
+      <div class="ach-toast-kicker">Trophy Unlocked • +${ach.reward} ⭐</div>
+      <div class="ach-toast-title">${ach.title}</div>
+    </div>
+    <button type="button" class="ach-toast-close" aria-label="Dismiss notification">×</button>
+  `;
+  const closeBtn = toast.querySelector('.ach-toast-close');
+  const dismiss = () => {
+    try {
+      if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) toast.hidePopover();
+    } catch (e) {}
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 260);
+  };
+  closeBtn.onclick = dismiss;
+
+  region.appendChild(toast);
+  try {
+    if (typeof toast.showPopover === 'function') toast.showPopover();
+    else toast.classList.add('show');
+  } catch (e) {
+    toast.classList.add('show');
+  }
+
+  let timer = setTimeout(dismiss, 3800);
+  toast.addEventListener('focusin', () => clearTimeout(timer));
+  toast.addEventListener('focusout', () => { timer = setTimeout(dismiss, 2200); });
+}
+
+function renderAchievements() {
+  const list = document.getElementById('ach-list');
+  const summary = document.getElementById('ach-summary');
+  if (!list || !summary) return;
+
+  const unlockedCount = ACHIEVEMENTS.filter(a => unlockedAchievements[a.id]).length;
+  summary.textContent = `${unlockedCount} / ${ACHIEVEMENTS.length} Unlocked`;
+
+  list.innerHTML = '';
+  const ownedShop = getOwnedShopCount();
+  for (const ach of ACHIEVEMENTS) {
+    const isUnlocked = !!unlockedAchievements[ach.id];
+    let progText = '';
+    if (!isUnlocked && ach.statKey) {
+      const cur = ach.statKey === 'ownedShop' ? ownedShop : (achStats[ach.statKey] || 0);
+      progText = `<div class="ach-prog">Progress: ${Math.min(cur, ach.target)} / ${ach.target}</div>`;
+    }
+    const card = document.createElement('div');
+    card.className = 'ach-card' + (isUnlocked ? ' unlocked' : '');
+    card.innerHTML = `
+      <div class="ach-icon">${ach.icon}</div>
+      <div class="ach-info">
+        <div class="ach-title">${ach.title}</div>
+        <div class="ach-desc">${ach.desc}</div>
+        ${progText}
+      </div>
+      <div class="ach-reward">${isUnlocked ? '✓ +' + ach.reward + '⭐' : '+' + ach.reward + ' ⭐'}</div>
+    `;
+    list.appendChild(card);
+  }
+}
+
+function openAchievements() {
+  initAudio(); sndClick();
+  renderAchievements();
+  const dlg = document.getElementById('achievements-screen');
+  if (!dlg) return;
+  if (typeof dlg.showModal === 'function') {
+    if (!dlg.open) dlg.showModal();
+  } else {
+    dlg.setAttribute('open', '');
+    dlg.classList.add('show');
+  }
+}
+
+function closeAchievements() {
+  initAudio(); sndClick();
+  const dlg = document.getElementById('achievements-screen');
+  if (!dlg) return;
+  if (typeof dlg.close === 'function' && dlg.open) {
+    dlg.close();
+  } else {
+    dlg.removeAttribute('open');
+    dlg.classList.remove('show');
+  }
+}
+
+// ==================== 2X STARS AD TRIGGER ====================
+function claimDoubleStars() {
+  if (doubleStarsClaimed || lastWinEarnedStars <= 0) return;
+  initAudio(); sndClick();
+  if (window.AndroidBridge && typeof AndroidBridge.requestAdForDoubleStars === 'function' && navigator.onLine !== false) {
+    claimingDoubleStars = true;
+    const btn = document.getElementById('double-stars-btn');
+    if (btn) btn.disabled = true;
+    AndroidBridge.requestAdForDoubleStars();
+  } else {
+    const btn = document.getElementById('double-stars-btn');
+    if (btn) btn.style.display = 'none';
+  }
+}
+
 loadState();
+initDailyStreak();
+checkCollectorAchievement();
+if (unlockedLevels >= 51) unlockAchievement('chapter_champion');
 lastFrame=performance.now();requestAnimationFrame(gameLoop);
 </script>
 </body>

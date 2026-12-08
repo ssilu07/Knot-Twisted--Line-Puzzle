@@ -2,6 +2,7 @@ package com.tangledline.game
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Vibrator
@@ -130,7 +131,7 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun showRewardedAdForHint() {
+    private fun showRewardedAd(onRewardEarned: () -> Unit) {
         val ad = rewardedAd
         if (ad != null) {
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
@@ -147,7 +148,7 @@ class MainActivity : AppCompatActivity() {
             }
             ad.show(this) { rewardItem ->
                 Log.d(TAG, "User earned reward: ${rewardItem.amount} ${rewardItem.type}")
-                grantBonusHint()
+                onRewardEarned()
             }
         } else {
             loadRewardedAd()
@@ -204,6 +205,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun grantDoubleStars() {
+        runOnUiThread {
+            webView.evaluateJavascript("grantDoubleStars();", null)
+        }
+    }
+
     private fun notifyAdNotAvailable() {
         runOnUiThread {
             webView.evaluateJavascript("onAdNotAvailable();", null)
@@ -213,7 +220,12 @@ class MainActivity : AppCompatActivity() {
     inner class GameBridge {
         @JavascriptInterface
         fun requestAdForHint() {
-            runOnUiThread { showRewardedAdForHint() }
+            runOnUiThread { showRewardedAd { grantBonusHint() } }
+        }
+
+        @JavascriptInterface
+        fun requestAdForDoubleStars() {
+            runOnUiThread { showRewardedAd { grantDoubleStars() } }
         }
 
         @JavascriptInterface
@@ -245,6 +257,23 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Vibration failed", e)
+            }
+        }
+
+        @JavascriptInterface
+        fun shareScore(text: String) {
+            runOnUiThread {
+                try {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    val shareIntent = Intent.createChooser(sendIntent, "Share your Knot Twisted score")
+                    startActivity(shareIntent)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Share failed", e)
+                    Toast.makeText(this@MainActivity, "Unable to open share sheet", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

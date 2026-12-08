@@ -12,9 +12,9 @@ android {
         minSdk = 24
         targetSdk = 36
         val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
-        val baseVersionCode = 7
+        val baseVersionCode = 17
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: if (runNumber > 0) (baseVersionCode + runNumber) else baseVersionCode
-        versionName = System.getenv("VERSION_NAME") ?: if (runNumber > 0) "1.6.${runNumber}" else "1.6"
+        versionName = System.getenv("VERSION_NAME") ?: if (runNumber > 0) "1.7.${runNumber}" else "1.7"
     }
 
     signingConfigs {
