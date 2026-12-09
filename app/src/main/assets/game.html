@@ -34,7 +34,7 @@ canvas{display:block;width:100%;height:100%;position:absolute;top:0;left:0}
 .btn:disabled{opacity:0.4}
 #hint-count,#scissors-count{font-size:12px;font-weight:800}
 .peg-slot-tag{display:inline-block;font-size:11px;font-weight:800;margin-left:6px;padding:2px 8px;border-radius:12px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.25);vertical-align:middle;letter-spacing:0.4px}
-#tutorial-banner{position:absolute;top:68px;left:50%;transform:translateX(-50%) translateY(-6px);background:rgba(20,18,48,0.88);backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:800;padding:8px 16px;border-radius:30px;border:1px solid rgba(254,202,87,0.55);box-shadow:0 6px 20px rgba(0,0,0,0.45);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity 0.4s ease,transform 0.4s ease;z-index:15}
+#tutorial-banner{position:absolute;top:68px;left:50%;transform:translateX(-50%) translateY(-6px);background:rgba(20,18,48,0.88);backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:800;padding:8px 16px;border-radius:30px;border:1px solid rgba(254,202,87,0.55);box-shadow:0 6px 20px rgba(0,0,0,0.45);pointer-events:none;max-width:calc(100vw - 24px);text-align:center;opacity:0;transition:opacity 0.4s ease,transform 0.4s ease;z-index:15}
 #tutorial-banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 .screen-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(15,12,41,0.9);backdrop-filter:blur(8px);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:20;pointer-events:auto;transition:opacity 0.3s}
@@ -182,6 +182,20 @@ dialog#achievements-screen::backdrop{background:rgba(10,8,28,0.8);overflow:hidde
 @keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-12px) rotate(-5deg)}50%{transform:translateY(-18px) rotate(0)}75%{transform:translateY(-12px) rotate(5deg)}}
 @keyframes pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
 #confetti-canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:35}
+body.reel-clean-ui #top-bar,body.reel-clean-ui #bottom-bar,body.reel-clean-ui #cross-badge,body.reel-clean-ui #tutorial-banner{opacity:0 !important;pointer-events:none !important;transition:opacity 0.25s}
+#debug-reel-fab{display:none;position:fixed;bottom:92px;right:14px;z-index:60;background:linear-gradient(135deg,#ff4757,#ff6b81);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:30px;padding:8px 14px;font-family:var(--font-display);font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 6px 20px rgba(255,71,87,0.45)}
+#debug-reel-fab.show{display:flex;align-items:center;gap:6px}
+#debug-rec-pill{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:95;max-width:calc(100vw - 24px);white-space:nowrap;background:rgba(15,12,41,0.92);border:1px solid rgba(255,71,87,0.7);color:#fff;border-radius:30px;padding:6px 14px;font-size:12px;font-weight:800;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,0.5)}
+#debug-rec-pill.show{display:flex}
+#debug-rec-dot{width:9px;height:9px;border-radius:50%;background:#ff4757;animation:badgeBump 1s infinite}
+#debug-rec-stop{background:#ff4757;color:#fff;border:none;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer}
+dialog#debug-reel-dialog{margin:auto;border:1px solid rgba(255,255,255,0.2);border-radius:24px;background:linear-gradient(160deg,rgba(24,20,56,0.98),rgba(12,10,32,0.99));color:#fff;width:92%;max-width:390px;padding:20px 18px;box-shadow:0 24px 60px rgba(0,0,0,0.75);font-family:var(--font-body);z-index:80}
+dialog#debug-reel-dialog::backdrop{background:rgba(8,6,22,0.8);backdrop-filter:blur(6px)}
+.debug-control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:10px 12px}
+.debug-select,.debug-input{background:rgba(15,12,41,0.9);color:#fff;border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:6px 10px;font-family:var(--font-body);font-weight:700;font-size:13px}
+.debug-input{width:100%;margin-top:6px}
+.debug-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#debug-status-text{margin-top:10px;font-size:12px;font-weight:700;color:#48dbfb;text-align:center;min-height:18px}
 </style>
 </head>
 <body>
@@ -196,7 +210,7 @@ dialog#achievements-screen::backdrop{background:rgba(10,8,28,0.8);overflow:hidde
     <div id="total-stars" onclick="openShop()">⭐ 0</div>
   </div>
   <div id="cross-badge">Crossings: 0</div>
-  <div id="tutorial-banner">Drag a pin to untangle all red ✕ crossings!</div>
+  <div id="tutorial-banner">Pick up a pin to see its connections &amp; swap slots to untangle!</div>
   <div id="bottom-bar">
     <button class="btn menu" onclick="goHome()">🏠</button>
     <button class="btn reset" onclick="resetLevel()">🔄</button>
@@ -225,7 +239,7 @@ dialog#achievements-screen::backdrop{background:rgba(10,8,28,0.8);overflow:hidde
 
 <dialog id="settings-screen" closedby="any" aria-labelledby="settings-title">
   <div class="settings-header">
-    <h1 id="settings-title">Settings</h1>
+    <h1 id="settings-title" onclick="handleSettingsTitleTap()" style="cursor:pointer" title="Tap 5x for Debug Reel Studio">Settings</h1>
     <button type="button" class="settings-close-x" onclick="closeSettings()" aria-label="Close settings">✕</button>
   </div>
   <div class="settings-list">
@@ -259,6 +273,95 @@ dialog#achievements-screen::backdrop{background:rgba(10,8,28,0.8);overflow:hidde
     </div>
   </div>
   <button type="button" class="btn" onclick="closeSettings()" style="width:100%;font-size:16px;padding:12px 24px;">Done</button>
+</dialog>
+
+<button type="button" id="debug-reel-fab" onclick="openDebugReelStudio()">🎬 Reel Studio</button>
+<div id="debug-rec-pill">
+  <span id="debug-rec-dot"></span>
+  <span id="debug-rec-timer">REC 00:00</span>
+  <button type="button" id="debug-rec-stop" onclick="stopAutoAndRecord()">Stop &amp; Save</button>
+</div>
+
+<dialog id="debug-reel-dialog" closedby="any" aria-labelledby="debug-reel-title">
+  <div class="settings-header">
+    <h1 id="debug-reel-title" style="font-size:22px;">🎬 Debug Reel Studio</h1>
+    <button type="button" class="settings-close-x" onclick="closeDebugReelStudio()" aria-label="Close Debug Reel Studio">✕</button>
+  </div>
+  <div class="settings-list">
+    <div class="debug-control-row">
+      <div class="setting-info">
+        <span class="setting-label">⚡ Solve Speed</span>
+        <span class="setting-desc">Animation speed per move</span>
+      </div>
+      <select id="debug-speed-select" class="debug-select">
+        <option value="1100">Relaxed (ASMR)</option>
+        <option value="820" selected>Human (Clear)</option>
+        <option value="580">Medium (Reel)</option>
+        <option value="380">Fast</option>
+      </select>
+    </div>
+    <div class="debug-control-row">
+      <div class="setting-info">
+        <span class="setting-label">🎭 Human Mistakes</span>
+        <span class="setting-desc">Natural wrong moves &amp; hesitation</span>
+      </div>
+      <select id="debug-mistake-select" class="debug-select">
+        <option value="0">None (Perfect)</option>
+        <option value="0.28" selected>Light (1-2 slips)</option>
+        <option value="0.52">Dramatic (Rage-bait)</option>
+      </select>
+    </div>
+    <div class="debug-control-row" onclick="toggleDebugOpt('autoNext')">
+      <div class="setting-info">
+        <span class="setting-label">🔁 Auto-Next Level</span>
+        <span class="setting-desc">Keep solving level after level</span>
+      </div>
+      <button type="button" class="toggle-switch" id="debug-toggle-autoNext" role="switch" aria-checked="true" onclick="event.stopPropagation(); toggleDebugOpt('autoNext')"></button>
+    </div>
+    <div class="debug-control-row" onclick="toggleDebugOpt('cleanUI')">
+      <div class="setting-info">
+        <span class="setting-label">✨ Clean Reel UI</span>
+        <span class="setting-desc">Hide buttons &amp; badges while running</span>
+      </div>
+      <button type="button" class="toggle-switch" id="debug-toggle-cleanUI" role="switch" aria-checked="true" onclick="event.stopPropagation(); toggleDebugOpt('cleanUI')"></button>
+    </div>
+    <div class="debug-control-row" onclick="toggleDebugOpt('autoRecord')">
+      <div class="setting-info">
+        <span class="setting-label">🎥 Auto-Record (.webm)</span>
+        <span class="setting-desc">Capture 60fps canvas + confetti</span>
+      </div>
+      <button type="button" class="toggle-switch" id="debug-toggle-autoRecord" role="switch" aria-checked="true" onclick="event.stopPropagation(); toggleDebugOpt('autoRecord')"></button>
+    </div>
+    <div class="debug-control-row">
+      <div class="setting-info">
+        <span class="setting-label">🎞️ Video Codec</span>
+        <span class="setting-desc">Switch if Gallery shows 0:00/1s</span>
+      </div>
+      <select id="debug-codec-select" class="debug-select">
+        <option value="auto" selected>Auto (MP4 first)</option>
+        <option value="webm">Force WebM (VP8)</option>
+        <option value="mp4">Force MP4 (H.264)</option>
+      </select>
+    </div>
+    <div class="debug-control-row" style="flex-direction:column;align-items:stretch;">
+      <span class="setting-label">📝 Video Hook Overlay (Optional)</span>
+      <input type="text" id="debug-hook-input" class="debug-input" placeholder="e.g. 99% FAIL THIS LEVEL 🤯" value="99% FAIL THIS LEVEL 🤯" maxlength="48">
+    </div>
+  </div>
+  <div class="debug-btn-grid">
+    <button type="button" class="btn" id="debug-start-btn" onclick="startAutoAndRecord()" style="background:linear-gradient(135deg,#ff4757,#ff6b81);">▶ Auto-Solve &amp; Rec</button>
+    <button type="button" class="btn" id="debug-solve-only-btn" onclick="startAutoSolveOnly()" style="background:linear-gradient(135deg,#1dd1a1,#10ac84);">🤖 Solve Only</button>
+    <button type="button" class="btn" onclick="stopAutoAndRecord()" style="background:linear-gradient(135deg,#576574,#222f3e);">⏹ Stop / Save</button>
+    <button type="button" class="btn" id="debug-dl-btn" onclick="downloadLastRecording()" disabled style="background:linear-gradient(135deg,#48dbfb,#0abde3);color:#082032;">⬇ Download Video</button>
+  </div>
+  <div id="debug-status-text">Ready. Tap Settings title 5x or press Ctrl+Shift+D anytime.</div>
+  <div style="margin-top:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <span style="font-size:11px;font-weight:800;color:rgba(255,255,255,0.7);">📋 Recording Logs</span>
+      <button type="button" onclick="copyDebugLogs()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">Copy Logs</button>
+    </div>
+    <textarea id="debug-log-box" readonly rows="5" style="width:100%;background:rgba(0,0,0,0.45);color:#a3ffb8;border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:6px 8px;font-family:monospace;font-size:10px;line-height:1.35;resize:vertical;"></textarea>
+  </div>
 </dialog>
 
 <div id="shop-screen" class="screen-overlay">
@@ -808,7 +911,8 @@ let timeRemaining = 0;
 let undoStack=[],undoAnimating=false;
 let floatingPopups=[],solveSparks=[],flyingStars=[];
 let isBossLevel=false,maxMoves=0;
-let boardSlots=[],isPegSlotLevel=false,pegSnapAnim=null;
+let boardSlots=[],isPegSlotLevel=true,pegSnapAnim=null,pegSlotSpacing=64;
+let dragOriginSlot=-1,focusAlpha=0,focusNodeId=-1,focusNeighbors=new Set(),currentSnapPreview=null;
 let cutEdges=[],scissorsLeft=1,pendingAdReward='hint',snipFlash=null;
 let tutorialDone=false,tutorialNodeIdx=-1,tutorialFade=1,tutorialDismissing=false,tutorialStartTime=0;
 const COLORS=['#ff6b6b','#feca57','#48dbfb','#ff9ff3','#1dd1a1','#f368e0','#ff9f43','#54a0ff','#5f27cd','#01a3a4','#ee5a24','#c44569','#6c5ce7','#00cec9','#e17055','#fdcb6e'];
@@ -849,7 +953,7 @@ const SHAPE_MIN_N={circle:5,triangle:6,square:8,diamond:8,hexagon:6,heart:10,sta
 const SHAPE_LABEL={circle:'Circle ⭕',triangle:'Triangle 🔺',square:'Square ⬛',diamond:'Diamond 💎',hexagon:'Hexagon ⬡',heart:'Heart ❤️',star:'Star ⭐',house:'House 🏠',arrow:'Arrow ➡️',cat:'Cat 🐱',fish:'Fish 🐟',butterfly:'Butterfly 🦋',flower:'Flower 🌸',tree:'Tree 🌳',rocket:'Rocket 🚀',crown:'Crown 👑',lightning:'Lightning ⚡',octagon:'Octagon 🛑',shield:'Shield 🛡️',moon:'Moon 🌙',hourglass:'Hourglass ⌛',clover:'Clover 🍀',snowflake:'Snowflake ❄️',sun:'Sun ☀️',anchor:'Anchor ⚓',sword:'Sword ⚔️'};
 function pickShape(lvl){return SHAPE_ORDER[(lvl-1)%SHAPE_ORDER.length];}
 
-function resize(){dpr=window.devicePixelRatio||1;W=window.innerWidth;H=window.innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);resizeConfetti();initBgStars();}
+function resize(){dpr=window.devicePixelRatio||1;W=window.innerWidth;H=window.innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);resizeConfetti();initBgStars();relayoutPegboardOnResize();}
 window.addEventListener('resize',()=>{resize();if(nodes.length)draw();});
 resize();
 
@@ -957,37 +1061,156 @@ function recalcCrossings(){
 function countCrossings(){recalcCrossings();return cachedCrossCount;}
 function isEdgeCrossing(ei){recalcCrossings();return cachedEdgeCrossed[ei];}
 
+function generatePegboardSlots(n){
+  const extraSlots = n >= 9 ? 2 : 1;
+  const totalSlots = n + extraSlots;
+  const trayLeft = 12, trayTop = 72, trayRight = W - 12, trayBottom = H - 86;
+  const padX = Math.max(30, Math.min(56, W * 0.065));
+  const padTop = 42, padBot = 28;
+  const areaW = Math.max(160, (trayRight - padX) - (trayLeft + padX));
+  const areaH = Math.max(180, (trayBottom - padBot) - (trayTop + padTop));
+  const cx = W / 2, cy = (trayTop + padTop + trayBottom - padBot) / 2;
+
+  const minCols = areaW < areaH * 0.78 ? 2 : 3;
+  const maxCols = Math.min(7, totalSlots);
+  let bestCols = minCols, bestRows = Math.ceil(totalSlots / minCols), bestMinStep = -1;
+  for (let c = minCols; c <= maxCols; c++) {
+    const r = Math.ceil(totalSlots / c);
+    const stepX = areaW / Math.max(1, c - 0.35);
+    const stepY = areaH / Math.max(1, (r - 1) + 0.35);
+    const minStep = Math.min(stepX, stepY);
+    if (minStep > bestMinStep) {
+      bestMinStep = minStep;
+      bestCols = c;
+      bestRows = r;
+    }
+  }
+
+  const rows = Math.max(2, bestRows);
+  const baseCount = Math.floor(totalSlots / rows);
+  const rem = totalSlots % rows;
+  const rowCounts = new Array(rows).fill(baseCount);
+  // Distribute extra slots symmetrically around the middle rows
+  const mid = (rows - 1) / 2;
+  const rowOrder = [];
+  for (let r = 0; r < rows; r++) rowOrder.push(r);
+  rowOrder.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+  for (let k = 0; k < rem; k++) rowCounts[rowOrder[k]]++;
+
+  const maxRowCount = Math.max(...rowCounts);
+  const maxCapX = Math.min(220, Math.max(130, areaW * 0.34));
+  const maxCapY = Math.min(200, Math.max(125, areaH * 0.34));
+  const dx = Math.max(46, Math.min(areaW / Math.max(1, maxRowCount - 0.35), maxCapX));
+  const dy = Math.max(46, Math.min(areaH / Math.max(1, (rows - 1) + 0.35), dx * 1.28, maxCapY));
+  const minSpacing = Math.min(dx, dy);
+  const nodeR = Math.max(10, Math.min(18, minSpacing * 0.19, 20 - n * 0.32));
+
+  const slots = [];
+  const totalH = (rows - 1) * dy;
+  const startY = cy - totalH / 2;
+
+  // Apply gentle hex stagger when adjacent rows have the same parity
+  for (let r = 0; r < rows; r++) {
+    const cnt = rowCounts[r];
+    const y = startY + r * dy;
+    let stagger = 0;
+    if (rows > 1) {
+      const prevSame = r > 0 && (rowCounts[r - 1] % 2 === cnt % 2);
+      const nextSame = r < rows - 1 && (rowCounts[r + 1] % 2 === cnt % 2);
+      if (prevSame || nextSame) {
+        const maxStagger = Math.max(0, (areaW - (cnt - 1) * dx) * 0.35);
+        stagger = (r % 2 === 1 ? 1 : -1) * Math.min(0.22 * dx, maxStagger);
+      }
+    }
+    for (let c = 0; c < cnt; c++) {
+      const x = cx + (c - (cnt - 1) / 2) * dx + stagger;
+      slots.push({ x, y, r, c, idx: slots.length });
+    }
+  }
+  return { slots, dx: minSpacing, dy, nodeR, cx, cy };
+}
+
+function relayoutPegboardOnResize(){
+  if (!nodes || !nodes.length || !isPegSlotLevel || !boardSlots.length) return;
+  const layout = generatePegboardSlots(nodes.length);
+  boardSlots = layout.slots;
+  pegSlotSpacing = layout.dx;
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    n.r = layout.nodeR;
+    if (n.solvedSlotIndex != null && boardSlots[n.solvedSlotIndex]) {
+      solvedPositions[i] = { x: boardSlots[n.solvedSlotIndex].x, y: boardSlots[n.solvedSlotIndex].y };
+    }
+    if (dragNode !== n && n.slotIndex != null && boardSlots[n.slotIndex]) {
+      n.x = boardSlots[n.slotIndex].x;
+      n.y = boardSlots[n.slotIndex].y;
+    }
+  }
+  markCrossingsDirty();
+}
+
 function buildLevel(lvl){
-  const{n,edgeDefs,seed,shapeName,ch}=generateLevelData(lvl);
-  const shapeFn=SHAPES[shapeName];
+  const{n,seed,shapeName,ch}=generateLevelData(lvl);
   const rng=seededRandom(seed+1);
-  const cx=W/2,cy=H/2;
-  const availW=W-100,availH=H-240;
-  const scale=Math.min(availW,availH)*0.44;
-  const nodeR=Math.max(11,23-n*0.55);
+  const layout=generatePegboardSlots(n);
+  const generatedSlots=layout.slots;
+  pegSlotSpacing=layout.dx;
+  const nodeR=layout.nodeR;
+  const cx=layout.cx,cy=layout.cy;
+
+  // Choose n slots closest to center for the planar solved graph, leaving 1-2 outer slots as empty maneuvering room
+  const sortedByDist=generatedSlots.slice().sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy));
+  const solvedSlots=sortedByDist.slice(0,n);
+  // Sort solved slots by angle around center so 0..n-1 forms a guaranteed non-crossing simple polygon
+  solvedSlots.sort((a,b)=>{
+    const angA=Math.atan2(a.y-cy,a.x-cx),angB=Math.atan2(b.y-cy,b.x-cx);
+    if(Math.abs(angA-angB)>1e-5) return angA-angB;
+    return Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy);
+  });
+
+  // Build guaranteed non-crossing edges on the exact solved slot positions
+  const edgeDefs=[];
+  for(let i=0;i<n;i++) edgeDefs.push([i,(i+1)%n]);
+  const edgeSet=new Set(edgeDefs.map(e=>Math.min(e[0],e[1])+'-'+Math.max(e[0],e[1])));
+  const cycle=((lvl-1)%10);
+  const extraRatio=0.25+Math.min(0.35,(ch-1)*0.02)+(cycle>=7?0.1:0);
+  const targetExtra=Math.min(Math.floor(n*extraRatio)+Math.floor(cycle/3),Math.floor(n*0.85));
+  let added=0,attempts=0;
+  while(added<targetExtra&&attempts<600){
+    const a=Math.floor(rng()*n),b=Math.floor(rng()*n);
+    if(a===b){attempts++;continue;}
+    const key=Math.min(a,b)+'-'+Math.max(a,b);
+    if(edgeSet.has(key)){attempts++;continue;}
+    let crosses=false;
+    for(const[ea,eb]of edgeDefs){
+      if(ea===a||ea===b||eb===a||eb===b)continue;
+      if(segIntersect(solvedSlots[a].x,solvedSlots[a].y,solvedSlots[b].x,solvedSlots[b].y,solvedSlots[ea].x,solvedSlots[ea].y,solvedSlots[eb].x,solvedSlots[eb].y)){crosses=true;break;}
+    }
+    if(!crosses){edgeSet.add(key);edgeDefs.push([a,b]);added++;}
+    attempts++;
+  }
+
   const pts=[],solvedPos=[];
-  
   let fixedProb=0;
   if(gameMode !== 'zen') {
       if(ch >= 13) fixedProb=0.20;
       else if(ch >= 6) fixedProb=0.15;
       else if(ch >= 2) fixedProb=0.10;
   }
-  
+
   const pal=getActivePalette();
   for(let i=0;i<n;i++){
-    const p=shapeFn(i/n);
-    const sx=cx+p.x*scale,sy=cy+p.y*scale;
-    solvedPos.push({x:sx,y:sy});
+    const sl=solvedSlots[i];
+    solvedPos.push({x:sl.x,y:sl.y});
     let isFixed=false;
     if(fixedProb > 0 && rng() < fixedProb) isFixed=true;
-    pts.push({x:sx,y:sy,r:nodeR,color:pal[i%pal.length],id:i,isFixed:isFixed,lift:0,vx:0,vy:0});
+    pts.push({x:sl.x,y:sl.y,r:nodeR,color:pal[i%pal.length],id:i,isFixed:isFixed,slotIndex:sl.idx,solvedSlotIndex:sl.idx,lift:0,vx:0,vy:0});
   }
-  
+
   const fixedCount=pts.filter(p=>p.isFixed).length;
-  const maxFixed=Math.max(1,Math.floor(n*0.3));
-  if(fixedCount > maxFixed || fixedCount === n){
-      let unfixCount=fixedCount-maxFixed;
+  const maxFixed=Math.max(1,Math.floor(n*0.25));
+  if(fixedCount > maxFixed || fixedCount >= n-2){
+      let unfixCount=Math.max(0,fixedCount-Math.min(maxFixed,n-3));
       for(let p of pts){
           if(p.isFixed && unfixCount > 0){
               p.isFixed=false;
@@ -995,93 +1218,59 @@ function buildLevel(lvl){
           }
       }
   }
-  
+
   currentShape=shapeName;
-  const edgeList=[],edgeSet=new Set();
+  const edgeList=[],finalEdgeSet=new Set();
   for(const[a,b]of edgeDefs){
     const key=Math.min(a,b)+'-'+Math.max(a,b);
-    if(!edgeSet.has(key)&&a<n&&b<n){edgeSet.add(key);edgeList.push([a,b,pal[(a+b)%pal.length]]);}
+    if(!finalEdgeSet.has(key)&&a<n&&b<n){finalEdgeSet.add(key);edgeList.push([a,b,pal[(a+b)%pal.length]]);}
   }
-  const margin=50,topM=95,botM=115;
   nodes=pts;edges=edgeList;
   cutEdges=new Array(edgeList.length).fill(false);
-  const pegMode=(lvl>=5 && lvl%5===0 && !(gameMode==='classic' && lvl%10===0));
-  const generatedSlots=[];
-  if(pegMode){
-    for(const sp of solvedPos) generatedSlots.push({x:sp.x,y:sp.y});
-    const minSlotDist=Math.max(nodeR*2.8,42);
-    const padX=margin,padTop=topM,padBot=botM;
-    let extraAdded=0,slotAtt=0;
-    while(extraAdded<4 && slotAtt<400){
-      const sx=padX+rng()*(W-padX*2);
-      const sy=padTop+rng()*(H-padTop-padBot);
-      const threshold=slotAtt>250?minSlotDist*0.65:minSlotDist;
-      const tooClose=generatedSlots.some(s=>Math.hypot(s.x-sx,s.y-sy)<threshold);
-      if(!tooClose){
-        generatedSlots.push({x:sx,y:sy});
-        extraAdded++;
-      }
-      slotAtt++;
-    }
-    while(generatedSlots.length<n+4){
-      generatedSlots.push({x:padX+rng()*(W-padX*2),y:padTop+rng()*(H-padTop-padBot)});
+  const pegMode=true;
+
+  // Keep fixed anchor pins in their solved slots; shuffle only movable pins across remaining slots
+  const fixedSlotSet=new Set();
+  const movableIndices=[];
+  for(let i=0;i<pts.length;i++){
+    if(pts[i].isFixed){
+      fixedSlotSet.add(pts[i].solvedSlotIndex);
+      pts[i].slotIndex=pts[i].solvedSlotIndex;
+      pts[i].x=generatedSlots[pts[i].slotIndex].x;
+      pts[i].y=generatedSlots[pts[i].slotIndex].y;
+    } else {
+      movableIndices.push(i);
     }
   }
-
-  const hasTwins=(!pegMode && ch>=3 && gameMode!=='zen' && (lvl%3===0 || lvl%5===2));
-  let twinA=-1,twinB=-1;
-  if(hasTwins){
-    const freeIndices=[];
-    for(let i=0;i<pts.length;i++) if(!pts[i].isFixed) freeIndices.push(i);
-    if(freeIndices.length>=4){
-      const idxA=Math.floor(rng()*freeIndices.length);
-      twinA=freeIndices.splice(idxA,1)[0];
-      const idxB=Math.floor(rng()*freeIndices.length);
-      twinB=freeIndices[idxB];
-      pts[twinA].twinId=twinB;
-      pts[twinB].twinId=twinA;
-    }
+  const availableSlots=[];
+  for(let s=0;s<generatedSlots.length;s++){
+    if(!fixedSlotSet.has(s)) availableSlots.push(s);
   }
 
   let att=0;
   do{
-    if(pegMode){
-      const slotOrder=generatedSlots.map((_,idx)=>idx);
-      for(let i=slotOrder.length-1;i>0;i--){
-        const j=Math.floor(rng()*(i+1));
-        [slotOrder[i],slotOrder[j]]=[slotOrder[j],slotOrder[i]];
-      }
-      for(let i=0;i<pts.length;i++){
-        const sl=generatedSlots[slotOrder[i]];
-        pts[i].x=sl.x;pts[i].y=sl.y;
-      }
-    } else {
-      for(let i=0;i<pts.length;i++){
-        if(i===twinA || i===twinB) continue;
-        pts[i].x=margin+rng()*(W-margin*2);
-        pts[i].y=topM+rng()*(H-topM-botM);
-      }
-      if(twinA!==-1 && twinB!==-1){
-        const midX=(solvedPos[twinA].x+solvedPos[twinB].x)/2;
-        const midY=(solvedPos[twinA].y+solvedPos[twinB].y)/2;
-        const maxOx=Math.max(20,Math.min(midX-margin,(W-margin)-midX));
-        const maxOy=Math.max(20,Math.min(midY-topM,(H-botM)-midY));
-        const ox=(rng()*2-1)*maxOx;
-        const oy=(rng()*2-1)*maxOy;
-        pts[twinA].x=midX+ox;pts[twinA].y=midY+oy;
-        pts[twinB].x=midX-ox;pts[twinB].y=midY-oy;
-      }
+    const slotOrder=availableSlots.slice();
+    for(let i=slotOrder.length-1;i>0;i--){
+      const j=Math.floor(rng()*(i+1));
+      [slotOrder[i],slotOrder[j]]=[slotOrder[j],slotOrder[i]];
+    }
+    for(let k=0;k<movableIndices.length;k++){
+      const ni=movableIndices[k];
+      const si=slotOrder[k];
+      pts[ni].slotIndex=si;
+      pts[ni].x=generatedSlots[si].x;
+      pts[ni].y=generatedSlots[si].y;
     }
     att++;
     markCrossingsDirty();
   }
   while(countCrossings()===0&&att<40);
-  if(countCrossings()===0){
-    for(let i=0;i<Math.floor(n/2);i++){
-      const j=n-1-i;
-      if(i===twinA||i===twinB||j===twinA||j===twinB) continue;
-      [pts[i].x,pts[j].x]=[pts[j].x,pts[i].x];
-      [pts[i].y,pts[j].y]=[pts[j].y,pts[i].y];
+  if(countCrossings()===0 && movableIndices.length>=2){
+    for(let k=0;k<Math.floor(movableIndices.length/2);k++){
+      const ia=movableIndices[k],ib=movableIndices[movableIndices.length-1-k];
+      const sa=pts[ia].slotIndex,sb=pts[ib].slotIndex;
+      pts[ia].slotIndex=sb;pts[ia].x=generatedSlots[sb].x;pts[ia].y=generatedSlots[sb].y;
+      pts[ib].slotIndex=sa;pts[ib].x=generatedSlots[sa].x;pts[ib].y=generatedSlots[sa].y;
     }
     markCrossingsDirty();
   }
@@ -1092,16 +1281,24 @@ function findBestHintNode(){
   let bestNode=-1,bestReduction=-1;const cur=countCrossings();
   for(let i=0;i<nodes.length;i++){
     if(nodes[i].isFixed) continue;
+    const targetSlot=nodes[i].solvedSlotIndex;
+    if(nodes[i].slotIndex===targetSlot) continue;
     const ox=nodes[i].x,oy=nodes[i].y;
+    const occ=nodes.find(m=>m!==nodes[i]&&m.slotIndex===targetSlot);
+    if(occ && occ.isFixed) continue;
+    const oox=occ?occ.x:0,ooy=occ?occ.y:0;
     nodes[i].x=solvedPositions[i].x;nodes[i].y=solvedPositions[i].y;
+    if(occ){occ.x=ox;occ.y=oy;}
     markCrossingsDirty();
-    const nc=countCrossings();nodes[i].x=ox;nodes[i].y=oy;
+    const nc=countCrossings();
+    nodes[i].x=ox;nodes[i].y=oy;
+    if(occ){occ.x=oox;occ.y=ooy;}
     markCrossingsDirty();
     const red=cur-nc,dist=Math.hypot(ox-solvedPositions[i].x,oy-solvedPositions[i].y);
-    if(red>bestReduction||(red===bestReduction&&dist>30)){bestReduction=red;bestNode=i;}
+    if(red>bestReduction||(red===bestReduction&&dist>20)){bestReduction=red;bestNode=i;}
   }
   if(bestNode===-1){
-    for(let i=0;i<nodes.length;i++) if(!nodes[i].isFixed) {bestNode=i; break;}
+    for(let i=0;i<nodes.length;i++) if(!nodes[i].isFixed && nodes[i].slotIndex!==nodes[i].solvedSlotIndex) {bestNode=i; break;}
   }
   return bestNode;
 }
@@ -1122,21 +1319,43 @@ function useHint(){
 }
 
 function animateHint(ni){
-  const node=nodes[ni],tx=solvedPositions[ni].x,ty=solvedPositions[ni].y;
-  const sx=node.x,sy=node.y,dur=500,st=performance.now();hintNode=ni;
-  const twin=node.twinId!=null?nodes[node.twinId]:null;
-  const twinSx=twin?twin.x:0,twinSy=twin?twin.y:0;
+  const node=nodes[ni];
+  const targetSlotIdx=node.solvedSlotIndex!=null?node.solvedSlotIndex:ni;
+  const fromSlotIdx=node.slotIndex!=null?node.slotIndex:-1;
+  const tx=solvedPositions[ni].x,ty=solvedPositions[ni].y;
+  const sx=node.x,sy=node.y,dur=420,st=performance.now();hintNode=ni;
+  const occ=nodes.find(m=>m!==node && m.slotIndex===targetSlotIdx && !m.isFixed);
+  const occSx=occ?occ.x:0,occSy=occ?occ.y:0;
+  const occTx=fromSlotIdx!==-1&&boardSlots[fromSlotIdx]?boardSlots[fromSlotIdx].x:sx;
+  const occTy=fromSlotIdx!==-1&&boardSlots[fromSlotIdx]?boardSlots[fromSlotIdx].y:sy;
+  const undoMoves=[{nodeId:node.id,fromSlot:fromSlotIdx,toSlot:targetSlotIdx,x:sx,y:sy}];
+  if(occ && fromSlotIdx!==-1){
+    undoMoves.push({nodeId:occ.id,fromSlot:targetSlotIdx,toSlot:fromSlotIdx,x:occSx,y:occSy});
+  }
+  undoStack.push({moves:undoMoves});
+  updateUndoUI();
+  prevCrossings=countCrossings();
   prevCrossingPoints=cachedCrossingPoints.map(p=>({x:p.x,y:p.y}));
   function step(now){
-    const t=Math.min(1,(now-st)/dur),e=t<0.5?2*t*t:-1+(4-2*t)*t;
-    const nx=sx+(tx-sx)*e,ny=sy+(ty-sy)*e;
-    const dx=nx-node.x,dy=ny-node.y;
-    node.x=nx;node.y=ny;
-    if(twin){twin.x=twinSx-(nx-sx);twin.y=twinSy-(ny-sy);}
+    const t=Math.min(1,(now-st)/dur),e=1-Math.pow(1-t,3);
+    node.x=sx+(tx-sx)*e;node.y=sy+(ty-sy)*e;
+    if(occ && fromSlotIdx!==-1){
+      occ.x=occSx+(occTx-occSx)*e;occ.y=occSy+(occTy-occSy)*e;
+    }
     markCrossingsDirty();
     if(Math.random()>0.5)spawnParticles(node.x,node.y,node.color,2);
     if(t<1)requestAnimationFrame(step);
-    else{hintNode=null;if(gameMode!=='zen') moves++;if(level===1 && !tutorialDone && moves>=1) dismissTutorial();spawnRingParticles(node.x,node.y,node.color);updateMovesUI();checkWin(node);}
+    else{
+      node.slotIndex=targetSlotIdx;
+      if(occ && fromSlotIdx!==-1) occ.slotIndex=fromSlotIdx;
+      hintNode=null;
+      if(gameMode!=='zen') moves++;
+      if(level===1 && !tutorialDone && moves>=1) dismissTutorial();
+      sndPegClack();
+      spawnRingParticles(node.x,node.y,node.color);
+      updateMovesUI();
+      checkWin(node);
+    }
   }
   requestAnimationFrame(step);
 }
@@ -1282,30 +1501,44 @@ function updateUndoUI(){
   if(btn) btn.disabled=(undoStack.length===0 || solved);
 }
 function undoMove(){
-  if(solved || undoAnimating || undoStack.length===0) return;
+  if(solved || undoAnimating || pegSnapAnim || undoStack.length===0) return;
   initAudio();sndClick();
   const snap=undoStack.pop();
   updateUndoUI();
-  const node=nodes[snap.nodeId];
-  if(!node) return;
-  const twin=snap.twinId!=null?nodes[snap.twinId]:null;
-  const sx=node.x,sy=node.y,tx=snap.x,ty=snap.y;
-  const twinSx=twin?twin.x:0,twinSy=twin?twin.y:0,twinTx=snap.twinX,twinTy=snap.twinY;
-  const dur=260,st=performance.now();
+  const moveList=snap.moves||[{nodeId:snap.nodeId,fromSlot:snap.fromSlot,x:snap.x,y:snap.y}];
+  const animItems=[];
+  for(const m of moveList){
+    const node=nodes[m.nodeId];
+    if(!node) continue;
+    const destSlot=(m.fromSlot!=null && m.fromSlot>=0 && boardSlots[m.fromSlot])?boardSlots[m.fromSlot]:null;
+    const tx=destSlot?destSlot.x:m.x;
+    const ty=destSlot?destSlot.y:m.y;
+    animItems.push({node,sx:node.x,sy:node.y,tx,ty,fromSlot:m.fromSlot});
+  }
+  if(!animItems.length) return;
+  const dur=220,st=performance.now();
   undoAnimating=true;
   if(gameMode!=='zen') moves=Math.max(0,moves-1);
   updateMovesUI();
   function step(now){
     const t=Math.min(1,(now-st)/dur),e=1-Math.pow(1-t,3);
-    node.x=sx+(tx-sx)*e;node.y=sy+(ty-sy)*e;
-    if(twin && twinTx!=null){twin.x=twinSx+(twinTx-twinSx)*e;twin.y=twinSy+(twinTy-twinSy)*e;}
+    for(const item of animItems){
+      item.node.x=item.sx+(item.tx-item.sx)*e;
+      item.node.y=item.sy+(item.ty-item.sy)*e;
+    }
     markCrossingsDirty();
     if(t<1) requestAnimationFrame(step);
     else{
+      for(const item of animItems){
+        if(item.fromSlot!=null && item.fromSlot>=0) item.node.slotIndex=item.fromSlot;
+        dropSprings[item.node.id]={t:0,startScale:1.08};
+      }
       undoAnimating=false;
+      sndPegClack();
       prevCrossings=countCrossings();
       prevCrossingPoints=cachedCrossingPoints.map(p=>({x:p.x,y:p.y}));
       updateUndoUI();
+      updateScissorsUI();
     }
   }
   requestAnimationFrame(step);
@@ -1519,26 +1752,42 @@ function draw(){
   // Draw recessed board sockets (drilled peg holes)
   if (isPegSlotLevel && boardSlots.length) {
     const holeR = (nodes[0] ? nodes[0].r : 16) + 5;
-    let snapPreviewSlot = null;
-    if (dragNode) {
-      snapPreviewSlot = findNearestFreeSlot(dragNode.x, dragNode.y, dragNode);
-    }
+    currentSnapPreview = dragNode ? findDropTargetSlot(dragNode.x, dragNode.y, dragNode, dragOriginSlot) : null;
     for (let si = 0; si < boardSlots.length; si++) {
       const slot = boardSlots[si];
       drawBoardSocket(slot.x, slot.y, holeR, 1);
-      if (snapPreviewSlot === slot) {
-        const pulse = 1 + Math.sin(gameTime * 10) * 0.08;
+      if (dragNode && si === dragOriginSlot) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(slot.x, slot.y, (holeR + 5) * pulse, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(72, 219, 251, 0.78)';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([5, 4]);
+        ctx.arc(slot.x, slot.y, holeR + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 4]);
         ctx.stroke();
+        ctx.restore();
+      }
+      if (currentSnapPreview && currentSnapPreview.slotIdx === si && !currentSnapPreview.isSameSlot) {
+        const pulse = 1 + Math.sin(gameTime * 11) * 0.08;
+        const isSwap = !!currentSnapPreview.occupant;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(slot.x, slot.y, (holeR + 6) * pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = isSwap ? 'rgba(254, 202, 87, 0.92)' : 'rgba(72, 219, 251, 0.9)';
+        ctx.shadowColor = isSwap ? '#feca57' : '#48dbfb';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(slot.x, slot.y, holeR + 2, 0, Math.PI * 2);
+        ctx.fillStyle = isSwap ? 'rgba(254, 202, 87, 0.14)' : 'rgba(72, 219, 251, 0.14)';
+        ctx.fill();
         ctx.restore();
       }
     }
   } else {
+    currentSnapPreview = null;
     for (let ni = 0; ni < nodes.length; ni++) {
       const n = nodes[ni];
       drawBoardSocket(n.x, n.y, n.r + 5, 1);
@@ -1681,6 +1930,7 @@ function draw(){
   drawComboPopups();
   drawFlyingStars();
   drawTutorialGhostHand();
+  drawDebugCursor();
   const c=countCrossings();const badge=document.getElementById('cross-badge');
   badge.textContent='✕ '+c;badge.style.display=c>0?'block':'none';
 }
@@ -2041,40 +2291,19 @@ function drawBoardSocket(x, y, r, alpha = 1) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
+  // Subtle outer bevel ring so every peg hole reads clearly as a valid snap target
+  ctx.beginPath();
+  ctx.arc(x, y, r + 1.8, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
   // Faint 1px rim highlight at the bottom arc
   ctx.beginPath();
   ctx.arc(x, y + 0.5, r + 0.3, 0.12 * Math.PI, 0.88 * Math.PI);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
   ctx.lineWidth = 1;
   ctx.stroke();
-
-  if (colorblindMode) {
-    const label = String((n.id != null ? n.id : ni) + 1);
-    if (n.isFixed) {
-      const bx = px - nr * 0.72, by = py - nr * 0.72, br = Math.max(7, nr * 0.42);
-      ctx.beginPath();
-      ctx.arc(bx, by, br, 0, Math.PI * 2);
-      ctx.fillStyle = '#111827';
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-      ctx.font = `800 ${Math.max(9, Math.floor(br * 1.15))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(label, bx, by + 0.5);
-    } else {
-      ctx.font = `900 ${Math.max(10, Math.floor(nr * 0.85))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
-      ctx.strokeText(label, px, py + 0.5);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(label, px, py + 0.5);
-    }
-  }
 
   ctx.restore();
 }
@@ -2106,8 +2335,13 @@ function drawBraidedThread(na, nb, rope, color, crossed, i) {
   const stretchRatio = currentDist / (rope.restDist || 1);
   const tension = Math.max(0, Math.min(1, (stretchRatio - 0.85) / 0.8));
 
-  const baseRopeW = Math.max(12, Math.min(18, na.r * 0.9));
-  const ropeW = baseRopeW * (1 - 0.15 * tension);
+  const isFocusedEdge = focusAlpha > 0.01 && focusNodeId !== -1 && (rope.a === focusNodeId || rope.b === focusNodeId);
+  const isDimmedEdge = focusAlpha > 0.01 && focusNodeId !== -1 && !isFocusedEdge;
+
+  const baseRopeW = Math.max(11, Math.min(17, na.r * 0.88));
+  let ropeW = baseRopeW * (1 - 0.14 * tension);
+  if (isFocusedEdge) ropeW *= (1 + 0.18 * focusAlpha);
+  else if (isDimmedEdge) ropeW *= (1 - 0.28 * focusAlpha);
   const style = ROPE_STYLES[equippedRope] ? equippedRope : 'silk';
 
   // Victory Ripple calculation (sequence from node 0 to n-1 over 500ms)
@@ -2129,12 +2363,26 @@ function drawBraidedThread(na, nb, rope, color, crossed, i) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.setLineDash([]);
+  if (isDimmedEdge) {
+    ctx.globalAlpha = Math.max(0.16, 1 - 0.82 * focusAlpha);
+  }
 
   // 1. Soft Realistic Drop Shadow
   traceRopeSpine(pts, 0, 7);
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
+  ctx.strokeStyle = isDimmedEdge ? 'rgba(0, 0, 0, 0.25)' : 'rgba(0, 0, 0, 0.48)';
   ctx.lineWidth = ropeW + 5;
   ctx.stroke();
+
+  if (isFocusedEdge) {
+    const focusGlowCol = crossed ? '#ff6b4a' : '#48dbfb';
+    traceRopeSpine(pts, 0, 0);
+    ctx.shadowColor = focusGlowCol;
+    ctx.shadowBlur = 16 * focusAlpha;
+    ctx.strokeStyle = hexToRgba(focusGlowCol, 0.48 * focusAlpha);
+    ctx.lineWidth = ropeW + 6;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
 
   if (rippleFlash > 0) {
     traceRopeSpine(pts, 0, 0);
@@ -2147,7 +2395,10 @@ function drawBraidedThread(na, nb, rope, color, crossed, i) {
   }
 
   // 2. Base Outer Edge & 3. Main Body by Rope Style
-  let baseCol = crossed ? '#ff3856' : color;
+  // Distinct coral/red-orange for crossed threads vs calm luminous cyan-emerald for solved/uncrossed threads
+  const solvedAccent = colorblindMode ? '#009E73' : '#1dd1a1';
+  const crossedAccent = colorblindMode ? '#D55E00' : '#ff5247';
+  let baseCol = crossed ? crossedAccent : solvedAccent;
   if (rippleFlash > 0.55) baseCol = rippleColor;
 
   if (style === 'neon') {
@@ -2311,43 +2562,16 @@ function drawBraidedThread(na, nb, rope, color, crossed, i) {
   }
 
   // 6. Untangled Traveling Light Pulse
-  if (!crossed) {
+  if (!crossed && !isDimmedEdge) {
     const pr = (gameTime * 0.45 + i * 0.22) % 1;
     sampleRopeSpine(pts, pr, _spineOut);
     ctx.beginPath();
     ctx.arc(_spineOut.x, _spineOut.y, ropeW * 0.24, 0, Math.PI * 2);
     ctx.fillStyle = rippleFlash > 0 ? '#ffffff' : 'rgba(255,255,255,0.92)';
-    ctx.shadowColor = rippleFlash > 0 ? rippleColor : '#fff';
+    ctx.shadowColor = rippleFlash > 0 ? rippleColor : '#48dbfb';
     ctx.shadowBlur = rippleFlash > 0 ? 10 : 6;
     ctx.fill();
     ctx.shadowBlur = 0;
-  }
-  if (colorblindMode) {
-    const label = String((n.id != null ? n.id : ni) + 1);
-    if (n.isFixed) {
-      const bx = px - nr * 0.72, by = py - nr * 0.72, br = Math.max(7, nr * 0.42);
-      ctx.beginPath();
-      ctx.arc(bx, by, br, 0, Math.PI * 2);
-      ctx.fillStyle = '#111827';
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-      ctx.font = `800 ${Math.max(9, Math.floor(br * 1.15))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(label, bx, by + 0.5);
-    } else {
-      ctx.font = `900 ${Math.max(10, Math.floor(nr * 0.85))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
-      ctx.strokeText(label, px, py + 0.5);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(label, px, py + 0.5);
-    }
   }
 
   ctx.restore();
@@ -2459,6 +2683,12 @@ function drawCrossingKnots() {
 
   for (const pt of cachedCrossingPoints) {
     ctx.save();
+    if (focusAlpha > 0.01 && focusNodeId !== -1 && pt.e1 != null && pt.e2 != null) {
+      const e1 = edges[pt.e1], e2 = edges[pt.e2];
+      const touchesFocus = (e1 && (e1[0] === focusNodeId || e1[1] === focusNodeId)) ||
+                           (e2 && (e2[0] === focusNodeId || e2[1] === focusNodeId));
+      if (!touchesFocus) ctx.globalAlpha = Math.max(0.2, 1 - 0.78 * focusAlpha);
+    }
     ctx.beginPath();
     ctx.arc(pt.x, pt.y, r + 6, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(255, 56, 86, 0.35)';
@@ -2715,6 +2945,29 @@ function drawMetallicPin(n, ni) {
   const py = baseY - extrudeH;
 
   ctx.save();
+  const isFocusNeighbor = focusAlpha > 0.01 && focusNodeId !== -1 && focusNeighbors.has(n.id);
+  const isFocusSelf = focusAlpha > 0.01 && focusNodeId === n.id;
+  const isFocusDimmed = focusAlpha > 0.01 && focusNodeId !== -1 && !isFocusSelf && !isFocusNeighbor;
+  if (isFocusDimmed) {
+    ctx.globalAlpha = Math.max(0.42, 1 - 0.56 * focusAlpha);
+  }
+  if (isFocusNeighbor) {
+    const haloPulse = 1 + Math.sin(gameTime * 9) * 0.1;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(px, baseY, (nr + 11) * haloPulse, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(72, 219, 251, ${(0.88 * focusAlpha).toFixed(3)})`;
+    ctx.shadowColor = '#48dbfb';
+    ctx.shadowBlur = 14 * focusAlpha;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(px, baseY, (nr + 16) * haloPulse, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(29, 209, 161, ${(0.42 * focusAlpha).toFixed(3)})`;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
   // 1. Dynamic Drop Shadow onto the board (pushes down-right, widens, and softens as pin lifts)
   const shOffX = lift * 8;
   const shOffY = 6 + lift * 18;
@@ -3026,12 +3279,29 @@ function gameLoop(now){
     dragVx*=0.8;dragVy*=0.8;
   }
 
+  // Smoothly animate Focus Mode fade in/out
+  if (dragNode) {
+    focusAlpha += (1 - focusAlpha) * (1 - Math.exp(-26 * dt));
+    if (focusAlpha > 0.995) focusAlpha = 1;
+  } else if (focusAlpha > 0) {
+    focusAlpha += (0 - focusAlpha) * (1 - Math.exp(-15 * dt));
+    if (focusAlpha < 0.005) {
+      focusAlpha = 0;
+      focusNodeId = -1;
+      focusNeighbors.clear();
+    }
+  }
+
   // Smoothly animate pin lift, velocity decay, and drop spring bounce
   const liftUpRate = 1 - Math.exp(-16 * dt);
   const liftDownRate = 1 - Math.exp(-18 * dt);
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
-    const targetLift = (dragNode === n) ? 1 : 0;
+    let targetLift = (dragNode === n) ? 1 : 0;
+    if (pegSnapAnim && pegSnapAnim.isSwap && pegSnapAnim.moves && pegSnapAnim.moves[1] && pegSnapAnim.moves[1].node === n) {
+      const spP = Math.min(1, pegSnapAnim.t / pegSnapAnim.dur);
+      targetLift = Math.sin(spP * Math.PI) * 0.65;
+    }
     const curLift = n.lift || 0;
     const rate = targetLift > curLift ? liftUpRate : liftDownRate;
     n.lift = curLift + (targetLift - curLift) * rate;
@@ -3076,15 +3346,35 @@ function gameLoop(now){
     pegSnapAnim.t += dt;
     const p = Math.min(1, pegSnapAnim.t / pegSnapAnim.dur);
     const ease = 1 - Math.pow(1 - p, 3);
-    const sn = pegSnapAnim.node;
-    sn.x = pegSnapAnim.sx + (pegSnapAnim.tx - pegSnapAnim.sx) * ease;
-    sn.y = pegSnapAnim.sy + (pegSnapAnim.ty - pegSnapAnim.sy) * ease;
+    const animMoves = pegSnapAnim.moves || [];
+    for (let mi = 0; mi < animMoves.length; mi++) {
+      const m = animMoves[mi];
+      m.node.x = m.sx + (m.tx - m.sx) * ease;
+      m.node.y = m.sy + (m.ty - m.sy) * ease;
+    }
     markCrossingsDirty();
     if (p >= 1) {
+      const doneAnim = pegSnapAnim;
       pegSnapAnim = null;
-      sndPegClack();
-      spawnRingParticles(sn.x, sn.y, '#48dbfb');
-      checkWin(sn);
+      for (let mi = 0; mi < animMoves.length; mi++) {
+        const m = animMoves[mi];
+        m.node.slotIndex = m.toSlot;
+        dropSprings[m.node.id] = { t: 0, startScale: mi === 0 ? 1.15 : 1.08 };
+      }
+      if (doneAnim.isCancel) {
+        sndDrop();
+      } else {
+        sndPegClack();
+        hapticVibrate(12);
+        const primary = animMoves[0] ? animMoves[0].node : null;
+        if (primary) {
+          spawnRingParticles(primary.x, primary.y, doneAnim.isSwap ? '#feca57' : '#48dbfb');
+          if (doneAnim.isSwap && animMoves[1]) {
+            spawnRingParticles(animMoves[1].node.x, animMoves[1].node.y, '#48dbfb');
+          }
+          checkWin(primary);
+        }
+      }
     }
   }
   if (tutorialDismissing && tutorialFade > 0) {
@@ -3110,21 +3400,38 @@ function findNode(x,y){for(let i=nodes.length-1;i>=0;i--){const dx=x-nodes[i].x,
 canvas.addEventListener('mousedown',onDown);canvas.addEventListener('mousemove',onMove);canvas.addEventListener('mouseup',onUp);
 canvas.addEventListener('touchstart',onDown,{passive:false});canvas.addEventListener('touchmove',onMove,{passive:false});canvas.addEventListener('touchend',onUp);
 
+function findSlotOccupant(slotIdx, excludeNode) {
+  for (let j = 0; j < nodes.length; j++) {
+    const m = nodes[j];
+    if (m === excludeNode) continue;
+    if (m.slotIndex === slotIdx) return m;
+  }
+  return null;
+}
+
+function findDropTargetSlot(x, y, excludeNode, originSlotIdx) {
+  if (!boardSlots || !boardSlots.length) return null;
+  const maxSnapDist = Math.max(46, pegSlotSpacing * 0.72);
+  let best = null, bestD = Infinity;
+  for (let i = 0; i < boardSlots.length; i++) {
+    const sl = boardSlots[i];
+    const occ = findSlotOccupant(i, excludeNode);
+    if (occ && occ.isFixed) continue;
+    const d = Math.hypot(sl.x - x, sl.y - y);
+    if (d <= maxSnapDist && d < bestD) {
+      bestD = d;
+      best = { slot: sl, slotIdx: i, occupant: occ, isSameSlot: i === originSlotIdx };
+    }
+  }
+  return best;
+}
+
 function findNearestFreeSlot(x, y, excludeNode) {
   if (!boardSlots || !boardSlots.length) return null;
   let best = null, bestD = Infinity;
   for (let i = 0; i < boardSlots.length; i++) {
     const sl = boardSlots[i];
-    let occupied = false;
-    for (let j = 0; j < nodes.length; j++) {
-      const m = nodes[j];
-      if (m === excludeNode) continue;
-      if (Math.hypot(m.x - sl.x, m.y - sl.y) < 14) {
-        occupied = true;
-        break;
-      }
-    }
-    if (occupied) continue;
+    if (findSlotOccupant(i, excludeNode)) continue;
     const d = Math.hypot(sl.x - x, sl.y - y);
     if (d < bestD) {
       bestD = d;
@@ -3142,13 +3449,16 @@ function onDown(e){
   let n=findNode(p.x,p.y);
   if(n){
     if(n.isFixed){hapticVibrate(15);return;}
-    const twin=n.twinId!=null?nodes[n.twinId]:null;
-    undoStack.push({
-      nodeId:n.id,x:n.x,y:n.y,
-      twinId:twin?twin.id:null,twinX:twin?twin.x:null,twinY:twin?twin.y:null
-    });
-    updateUndoUI();
     dragNode=n;
+    dragOriginSlot=(n.slotIndex!=null)?n.slotIndex:-1;
+    focusNodeId=n.id;
+    focusNeighbors.clear();
+    for(let ei=0;ei<edges.length;ei++){
+      if(cutEdges[ei]) continue;
+      const[a,b]=edges[ei];
+      if(a===n.id) focusNeighbors.add(b);
+      else if(b===n.id) focusNeighbors.add(a);
+    }
     delete dropSprings[dragNode.id];
     sndPickup();
     prevCrossings=countCrossings();
@@ -3161,24 +3471,59 @@ function onMove(e){e.preventDefault();if(!dragNode||solved)return;const p=getPos
 function onUp(e){
   if(dragNode&&!solved){
     const movedNode=dragNode;
-    dropSprings[dragNode.id]={t:0,startScale:1+(dragNode.lift||0)*0.22};
-    if(gameMode!=='zen')moves++;
-    updateMovesUI();
-    if(level===1 && !tutorialDone && moves>=1) dismissTutorial();
+    const originSlot=dragOriginSlot;
+    dropSprings[movedNode.id]={t:0,startScale:1+(movedNode.lift||0)*0.22};
     if(isPegSlotLevel && boardSlots.length){
-      const slot=findNearestFreeSlot(movedNode.x,movedNode.y,movedNode);
-      if(slot){
-        pegSnapAnim={node:movedNode,sx:movedNode.x,sy:movedNode.y,tx:slot.x,ty:slot.y,t:0,dur:0.11};
+      const target=findDropTargetSlot(movedNode.x,movedNode.y,movedNode,originSlot);
+      if(!target || target.isSameSlot || originSlot<0 || !boardSlots[originSlot]){
+        const backSlot=(originSlot>=0 && boardSlots[originSlot])?boardSlots[originSlot]:null;
+        if(backSlot){
+          pegSnapAnim={
+            moves:[{node:movedNode,sx:movedNode.x,sy:movedNode.y,tx:backSlot.x,ty:backSlot.y,toSlot:originSlot}],
+            t:0,dur:0.13,isSwap:false,isCancel:true
+          };
+        } else {
+          sndDrop();
+        }
+      } else if(!target.occupant){
+        undoStack.push({moves:[{nodeId:movedNode.id,fromSlot:originSlot,toSlot:target.slotIdx}]});
+        updateUndoUI();
+        if(gameMode!=='zen')moves++;
+        updateMovesUI();
+        if(level===1 && !tutorialDone && moves>=1) dismissTutorial();
+        pegSnapAnim={
+          moves:[{node:movedNode,sx:movedNode.x,sy:movedNode.y,tx:target.slot.x,ty:target.slot.y,toSlot:target.slotIdx}],
+          t:0,dur:0.12,isSwap:false,isCancel:false
+        };
       } else {
-        sndDrop();
-        checkWin(movedNode);
+        const occ=target.occupant;
+        const origPos=boardSlots[originSlot];
+        undoStack.push({moves:[
+          {nodeId:movedNode.id,fromSlot:originSlot,toSlot:target.slotIdx},
+          {nodeId:occ.id,fromSlot:target.slotIdx,toSlot:originSlot}
+        ]});
+        updateUndoUI();
+        if(gameMode!=='zen')moves++;
+        updateMovesUI();
+        if(level===1 && !tutorialDone && moves>=1) dismissTutorial();
+        pegSnapAnim={
+          moves:[
+            {node:movedNode,sx:movedNode.x,sy:movedNode.y,tx:target.slot.x,ty:target.slot.y,toSlot:target.slotIdx},
+            {node:occ,sx:occ.x,sy:occ.y,tx:origPos.x,ty:origPos.y,toSlot:originSlot}
+          ],
+          t:0,dur:0.16,isSwap:true,isCancel:false
+        };
       }
     } else {
+      if(gameMode!=='zen')moves++;
+      updateMovesUI();
       sndDrop();
       checkWin(movedNode);
     }
   }
   dragNode=null;
+  dragOriginSlot=-1;
+  currentSnapPreview=null;
 }
 
 function checkWin(sourceNode) {
@@ -3253,6 +3598,7 @@ function loadLevel(lvl){
   document.getElementById('boss-badge').style.display=isBossLevel?'inline-block':'none';
   moves=0;solved=false;hintsLeft=2;hintNode=null;undoStack=[];undoAnimating=false;usedHintThisLevel=false;
   scissorsLeft=1;snipFlash=null;pegSnapAnim=null;pendingAdReward='hint';
+  dragNode=null;dragOriginSlot=-1;focusAlpha=0;focusNodeId=-1;focusNeighbors.clear();currentSnapPreview=null;
   comboStep=0;winRippleStart=0;
   floatingPopups=[];solveSparks=[];flyingStars=[];
   markCrossingsDirty();prevCrossings=countCrossings();
@@ -3274,7 +3620,7 @@ function loadLevel(lvl){
     if(tutBanner) tutBanner.classList.remove('show');
   }
   
-  const pegTag=isPegSlotLevel?' <span class="peg-slot-tag">🕳️ PEG SLOTS</span>':'';
+  const pegTag='';
   const lvlBadge=document.getElementById('level-badge');
   if(gameMode === 'daily') {
       lvlBadge.innerHTML='Daily Puzzle'+pegTag;
@@ -3314,7 +3660,7 @@ function nextLevel(){
   initAudio();sndClick();
   if(gameMode === 'daily' || gameMode === 'timeattack') { goHome(); return; }
   level++;
-  if(level>1&&(level-1)%3===0&&window.AndroidBridge){AndroidBridge.showInterstitial();}
+  if(level>1&&(level-1)%3===0&&!debugAutoSolving&&window.AndroidBridge){AndroidBridge.showInterstitial();}
   loadLevel(level);
 }
 
@@ -3925,6 +4271,682 @@ initDailyStreak();
 checkCollectorAchievement();
 if (unlockedLevels >= 51) unlockAchievement('chapter_champion');
 lastFrame=performance.now();requestAnimationFrame(gameLoop);
+
+// ==================== DEBUG AUTO-SOLVER & REEL RECORDER ====================
+const debugOpts = { autoNext: true, cleanUI: true, autoRecord: true };
+let debugUnlocked = false;
+let settingsTapCount = 0;
+let settingsTapTimer = null;
+let debugAutoSolving = false;
+let debugSolveRunId = 0;
+let debugRecorder = null;
+let debugRecordedChunks = [];
+let debugLastBlob = null;
+let debugLastBlobUrl = null;
+let debugLastFilename = 'knot-twisted-reel.webm';
+let debugRecRaf = null;
+let debugRecStart = 0;
+let debugRecTimerInterval = null;
+let debugCompositeCanvas = null;
+let debugCompositeCtx = null;
+let debugRecStream = null;
+
+const IS_DEBUG_ENV = window.AndroidBridge
+  ? (typeof AndroidBridge.isDebugBuild === 'function' && AndroidBridge.isDebugBuild() === true)
+  : (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || new URLSearchParams(window.location.search).get('debug') === '1');
+
+function setDebugStatus(msg) {
+  const el = document.getElementById('debug-status-text');
+  if (el) el.textContent = msg;
+}
+
+function unlockDebugReelStudio(openNow = true) {
+  if (!IS_DEBUG_ENV) return;
+  debugUnlocked = true;
+  const fab = document.getElementById('debug-reel-fab');
+  if (fab) fab.classList.add('show');
+  if (openNow) openDebugReelStudio();
+}
+
+function handleSettingsTitleTap() {
+  if (!IS_DEBUG_ENV) return;
+  settingsTapCount++;
+  clearTimeout(settingsTapTimer);
+  settingsTapTimer = setTimeout(() => { settingsTapCount = 0; }, 1200);
+  if (settingsTapCount >= 5) {
+    settingsTapCount = 0;
+    closeSettings();
+    unlockDebugReelStudio(true);
+  }
+}
+
+function openDebugReelStudio() {
+  if (!IS_DEBUG_ENV) return;
+  const dlg = document.getElementById('debug-reel-dialog');
+  if (!dlg) return;
+  if (typeof dlg.showModal === 'function') {
+    if (!dlg.open) dlg.showModal();
+  } else {
+    dlg.setAttribute('open', '');
+    dlg.classList.add('show');
+  }
+}
+
+function closeDebugReelStudio() {
+  const dlg = document.getElementById('debug-reel-dialog');
+  if (!dlg) return;
+  if (typeof dlg.close === 'function' && dlg.open) dlg.close();
+  else { dlg.removeAttribute('open'); dlg.classList.remove('show'); }
+}
+
+function toggleDebugOpt(key) {
+  debugOpts[key] = !debugOpts[key];
+  const btn = document.getElementById('debug-toggle-' + key);
+  if (btn) btn.setAttribute('aria-checked', debugOpts[key] ? 'true' : 'false');
+}
+
+const debugCursor = { visible: false, x: 0, y: 0, pressed: false, alpha: 0 };
+
+function drawDebugCursor() {
+  if (!debugCursor.visible && debugCursor.alpha <= 0.01) return;
+  const targetA = debugCursor.visible ? 1 : 0;
+  debugCursor.alpha += (targetA - debugCursor.alpha) * 0.25;
+  if (debugCursor.alpha <= 0.01) return;
+
+  ctx.save();
+  ctx.globalAlpha = debugCursor.alpha;
+  const r = debugCursor.pressed ? 16 : 22;
+  ctx.beginPath();
+  ctx.arc(debugCursor.x, debugCursor.y, r + 6, 0, Math.PI * 2);
+  ctx.fillStyle = debugCursor.pressed ? 'rgba(254, 202, 87, 0.22)' : 'rgba(255, 255, 255, 0.14)';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(debugCursor.x, debugCursor.y, r, 0, Math.PI * 2);
+  ctx.strokeStyle = debugCursor.pressed ? '#feca57' : 'rgba(255, 255, 255, 0.85)';
+  ctx.lineWidth = debugCursor.pressed ? 3 : 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(debugCursor.x, debugCursor.y, debugCursor.pressed ? 6 : 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.restore();
+}
+
+function moveDebugCursor(tx, ty, dur, runId) {
+  return new Promise((resolve) => {
+    if (!debugAutoSolving || runId !== debugSolveRunId) { resolve(false); return; }
+    if (!debugCursor.visible) {
+      debugCursor.x = W * 0.5;
+      debugCursor.y = H * 0.72;
+      debugCursor.visible = true;
+    }
+    debugCursor.pressed = false;
+    const sx = debugCursor.x, sy = debugCursor.y;
+    const st = performance.now();
+    function step(now) {
+      if (!debugAutoSolving || runId !== debugSolveRunId) { resolve(false); return; }
+      const t = Math.min(1, (now - st) / Math.max(40, dur));
+      const e = 1 - Math.pow(1 - t, 3);
+      debugCursor.x = sx + (tx - sx) * e;
+      debugCursor.y = sy + (ty - sy) * e;
+      if (t < 1) requestAnimationFrame(step);
+      else resolve(true);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+function pickNextAutoNode(lastNodeIdx) {
+  const best = findBestHintNode();
+  if (best !== -1 && best !== lastNodeIdx) {
+    const d = Math.hypot(nodes[best].x - solvedPositions[best].x, nodes[best].y - solvedPositions[best].y);
+    if (d > 3) return best;
+  }
+  let furthest = -1, maxD = 3;
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].isFixed) continue;
+    const d = Math.hypot(nodes[i].x - solvedPositions[i].x, nodes[i].y - solvedPositions[i].y);
+    if (d > maxD && i !== lastNodeIdx) { maxD = d; furthest = i; }
+  }
+  if (furthest === -1 && best !== -1) {
+    const d = Math.hypot(nodes[best].x - solvedPositions[best].x, nodes[best].y - solvedPositions[best].y);
+    if (d > 2) return best;
+  }
+  return furthest;
+}
+
+function pickSpaciousSideSpot(ni, avoidSolved = true) {
+  const n = nodes[ni];
+  const sp = solvedPositions[ni];
+  const cx = W * 0.5, cy = H * 0.5;
+  const minX = 48, maxX = Math.max(80, W - 48);
+  const minY = 115, maxY = Math.max(160, H - 125);
+  const rx = Math.max(90, (maxX - minX) * 0.44);
+  const ry = Math.max(110, (maxY - minY) * 0.44);
+
+  let bestSpot = null, bestScore = -1e9;
+  for (let k = 0; k < 28; k++) {
+    const ang = (k / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+    const radScale = 0.78 + Math.random() * 0.24;
+    const wx = Math.max(minX, Math.min(maxX, cx + Math.cos(ang) * rx * radScale));
+    const wy = Math.max(minY, Math.min(maxY, cy + Math.sin(ang) * ry * radScale));
+
+    let minOther = 1e9;
+    for (let j = 0; j < nodes.length; j++) {
+      if (j === ni) continue;
+      const d = Math.hypot(wx - nodes[j].x, wy - nodes[j].y);
+      if (d < minOther) minOther = d;
+    }
+    const distSolved = Math.hypot(wx - sp.x, wy - sp.y);
+    const distSelf = Math.hypot(wx - n.x, wy - n.y);
+    const distCenter = Math.hypot(wx - cx, wy - cy);
+
+    if (distSelf < 55) continue;
+    if (avoidSolved && distSolved < 75) continue;
+
+    // Strongly reward wide spacing from other pins and outer side placement
+    const score = Math.min(minOther, 160) * 2.2 + distCenter * 0.65 + (avoidSolved ? Math.min(distSolved, 140) * 0.35 : 0);
+    if (score > bestScore) {
+      bestScore = score;
+      bestSpot = { x: wx, y: wy };
+    }
+  }
+  return bestSpot || {
+    x: n.x < cx ? minX + 20 : maxX - 20,
+    y: n.y < cy ? minY + 25 : maxY - 25
+  };
+}
+
+function findMostCrowdedNode() {
+  const cx = W * 0.5, cy = H * 0.5;
+  let worstIdx = -1, worstScore = -1e9;
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].isFixed || nodes[i].twinId != null) continue;
+    let nearest = 1e9;
+    for (let j = 0; j < nodes.length; j++) {
+      if (i === j) continue;
+      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d < nearest) nearest = d;
+    }
+    const distC = Math.hypot(nodes[i].x - cx, nodes[i].y - cy);
+    // Prefer pulling pins that are either very close to another pin or stuck near center
+    const crowding = (nearest < 95 ? (95 - nearest) * 2 : 0) + (distC < 90 ? (90 - distC) : 0);
+    if (crowding > 25 && crowding > worstScore) {
+      worstScore = crowding;
+      worstIdx = i;
+    }
+  }
+  return worstIdx;
+}
+
+function animateNodeTo(ni, tx, ty, dur, runId, isFinalSnap = true) {
+  return new Promise((resolve) => {
+    if (!debugAutoSolving || runId !== debugSolveRunId || solved || ni < 0 || ni >= nodes.length) {
+      resolve(false);
+      return;
+    }
+    const node = nodes[ni];
+    const sx = node.x, sy = node.y;
+    const dx = tx - sx, dy = ty - sy;
+    const dist = Math.hypot(dx, dy) || 1;
+    // Gentle human arc perpendicular to the drag vector
+    const arcSign = Math.random() < 0.5 ? 1 : -1;
+    const arcAmp = Math.min(48, dist * (0.12 + Math.random() * 0.12)) * arcSign;
+    const cpx = (sx + tx) * 0.5 + (-dy / dist) * arcAmp;
+    const cpy = (sy + ty) * 0.5 + (dx / dist) * arcAmp;
+
+    const twin = node.twinId != null ? nodes[node.twinId] : null;
+    const twinSx = twin ? twin.x : 0, twinSy = twin ? twin.y : 0;
+    const st = performance.now();
+    hintNode = ni;
+    debugCursor.visible = true;
+    debugCursor.pressed = true;
+    prevCrossingPoints = cachedCrossingPoints.map(p => ({ x: p.x, y: p.y }));
+    sndPickup();
+
+    function step(now) {
+      if (!debugAutoSolving || runId !== debugSolveRunId || solved) {
+        hintNode = null;
+        node.lift = 0;
+        debugCursor.pressed = false;
+        resolve(false);
+        return;
+      }
+      const t = Math.min(1, (now - st) / Math.max(80, dur));
+      const e = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      const mt = 1 - e;
+      const nx = mt * mt * sx + 2 * mt * e * cpx + e * e * tx;
+      const ny = mt * mt * sy + 2 * mt * e * cpy + e * e * ty;
+      node.x = nx; node.y = ny;
+      node.lift = Math.sin(t * Math.PI);
+      debugCursor.x = nx; debugCursor.y = ny;
+      if (twin) { twin.x = twinSx - (nx - sx); twin.y = twinSy - (ny - sy); }
+      markCrossingsDirty();
+      if (Math.random() > 0.55) spawnParticles(node.x, node.y, node.color, 2);
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        hintNode = null;
+        node.lift = 0;
+        debugCursor.pressed = false;
+        if (isFinalSnap) {
+          if (gameMode !== 'zen') moves++;
+          spawnRingParticles(node.x, node.y, node.color);
+          updateMovesUI();
+          checkWin(node);
+        } else {
+          sndDrop();
+        }
+        resolve(true);
+      }
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+function animateAllRemainingToSolved(dur, runId) {
+  return new Promise((resolve) => {
+    const starts = nodes.map(n => ({ x: n.x, y: n.y }));
+    const st = performance.now();
+    function step(now) {
+      if (!debugAutoSolving || runId !== debugSolveRunId || solved) { resolve(); return; }
+      const t = Math.min(1, (now - st) / dur);
+      const e = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      for (let i = 0; i < nodes.length; i++) {
+        nodes[i].x = starts[i].x + (solvedPositions[i].x - starts[i].x) * e;
+        nodes[i].y = starts[i].y + (solvedPositions[i].y - starts[i].y) * e;
+      }
+      markCrossingsDirty();
+      if (t < 1) requestAnimationFrame(step);
+      else { checkWin(nodes[0]); resolve(); }
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+function debugWait(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+async function runAutoSolveLoop(runId) {
+  const startScreen = document.getElementById('start-screen');
+  if (startScreen && startScreen.classList.contains('show')) {
+    startGame('classic');
+  }
+  while (debugAutoSolving && runId === debugSolveRunId) {
+    debugCursor.visible = false;
+    const introWait = Math.max(700, nodes.length * 40 + 420);
+    await debugWait(introWait);
+    if (!debugAutoSolving || runId !== debugSolveRunId) break;
+
+    const getDur = () => {
+      const speedSel = document.getElementById('debug-speed-select');
+      return speedSel ? parseInt(speedSel.value, 10) || 820 : 820;
+    };
+
+    // Phase 1: Spread out 1-2 crowded/central pins to outer sides so every wire is crystal clear
+    for (let s = 0; s < 2 && debugAutoSolving && runId === debugSolveRunId && !solved; s++) {
+      const crowdedIdx = findMostCrowdedNode();
+      if (crowdedIdx === -1) break;
+      const dur = getDur();
+      const sideSpot = pickSpaciousSideSpot(crowdedIdx, true);
+      setDebugStatus(`Lv ${level}: spreading wires out...`);
+      await moveDebugCursor(nodes[crowdedIdx].x, nodes[crowdedIdx].y, Math.round(dur * 0.42), runId);
+      if (!debugAutoSolving || runId !== debugSolveRunId || solved) break;
+      debugCursor.pressed = true;
+      await debugWait(120);
+      await animateNodeTo(crowdedIdx, sideSpot.x, sideSpot.y, Math.round(dur * 0.9), runId, false);
+      if (!debugAutoSolving || runId !== debugSolveRunId || solved) break;
+      await debugWait(Math.round(dur * 0.45));
+    }
+
+    const mistakeSel = document.getElementById('debug-mistake-select');
+    const mistakeRate = mistakeSel ? parseFloat(mistakeSel.value) || 0 : 0.28;
+    const maxMistakes = mistakeRate >= 0.45 ? 3 : (mistakeRate > 0 ? 2 : 0);
+    let mistakesDone = 0;
+    let stepCount = 0;
+    let lastNode = -1;
+    const maxSteps = Math.max(14, nodes.length * 2 + 6);
+
+    // Phase 2: Thoughtful step-by-step untangling with readable pauses & natural slips
+    while (debugAutoSolving && runId === debugSolveRunId && !solved && stepCount < maxSteps) {
+      const dur = getDur();
+      const ni = pickNextAutoNode(lastNode);
+      if (ni === -1) break;
+      lastNode = ni;
+
+      await moveDebugCursor(nodes[ni].x, nodes[ni].y, Math.round(dur * 0.44), runId);
+      if (!debugAutoSolving || runId !== debugSolveRunId || solved) break;
+      debugCursor.pressed = true;
+      await debugWait(120);
+      if (!debugAutoSolving || runId !== debugSolveRunId || solved) break;
+
+      const shouldSlip = mistakesDone < maxMistakes && countCrossings() >= 2 && (Math.random() < mistakeRate || (stepCount === 1 && mistakesDone === 0 && mistakeRate > 0));
+      if (shouldSlip) {
+        mistakesDone++;
+        const sideSpot = pickSpaciousSideSpot(ni, true);
+        setDebugStatus(`Lv ${level}: trying side spot...`);
+        await animateNodeTo(ni, sideSpot.x, sideSpot.y, Math.round(dur * 0.95), runId, false);
+        if (!debugAutoSolving || runId !== debugSolveRunId || solved) break;
+        await debugWait(Math.round(dur * 0.55));
+        if (!debugAutoSolving || runId !== debugSolveRunId || solved) break;
+        if (Math.random() < 0.6) {
+          setDebugStatus(`Lv ${level}: placing neatly...`);
+          await animateNodeTo(ni, solvedPositions[ni].x, solvedPositions[ni].y, dur, runId, true);
+          stepCount++;
+        }
+      } else {
+        setDebugStatus(`Solving Lv ${level} (move ${stepCount + 1})...`);
+        await animateNodeTo(ni, solvedPositions[ni].x, solvedPositions[ni].y, dur, runId, true);
+        stepCount++;
+      }
+
+      if (!solved) await debugWait(Math.round(dur * 0.48));
+    }
+
+    if (debugAutoSolving && runId === debugSolveRunId && !solved) {
+      await animateAllRemainingToSolved(520, runId);
+    }
+
+    debugCursor.visible = false;
+    debugCursor.pressed = false;
+
+    if (!debugAutoSolving || runId !== debugSolveRunId) break;
+    if (!debugOpts.autoNext) {
+      setDebugStatus(`Solved Lv ${level}!`);
+      if (debugRecorder && debugRecorder.state === 'recording') {
+        await debugWait(1600);
+        stopAutoAndRecord();
+      } else {
+        debugAutoSolving = false;
+        document.body.classList.remove('reel-clean-ui');
+      }
+      break;
+    }
+
+    setDebugStatus(`Lv ${level} solved! Loading next...`);
+    await debugWait(1800);
+    if (!debugAutoSolving || runId !== debugSolveRunId) break;
+    nextLevel();
+  }
+}
+
+function drawCompositeFrame() {
+  if (!debugCompositeCtx || !debugCompositeCanvas) return;
+  const cw = debugCompositeCanvas.width, ch = debugCompositeCanvas.height;
+  debugCompositeCtx.fillStyle = '#0f0c29';
+  debugCompositeCtx.fillRect(0, 0, cw, ch);
+  const srcW = canvas.width || cw, srcH = canvas.height || ch;
+  const fitScale = Math.min(cw / srcW, ch / srcH);
+  const dw = srcW * fitScale, dh = srcH * fitScale;
+  const dx = (cw - dw) * 0.5, dy = (ch - dh) * 0.5;
+  debugCompositeCtx.drawImage(canvas, dx, dy, dw, dh);
+  debugCompositeCtx.drawImage(confettiCanvas, dx, dy, dw, dh);
+
+  const hookEl = document.getElementById('debug-hook-input');
+  const hookText = hookEl ? hookEl.value.trim() : '';
+  if (hookText) {
+    const scale = cw / Math.max(1, W);
+    debugCompositeCtx.save();
+    const fontSize = Math.round(22 * scale);
+    debugCompositeCtx.font = `900 ${fontSize}px var(--font-display), sans-serif`;
+    debugCompositeCtx.textAlign = 'center';
+    debugCompositeCtx.textBaseline = 'middle';
+    const padX = 24 * scale, padY = 14 * scale;
+    const textW = Math.min(cw - 40 * scale, debugCompositeCtx.measureText(hookText).width + padX * 2);
+    const boxX = (cw - textW) / 2;
+    const boxY = 44 * scale;
+    const boxH = fontSize + padY * 1.4;
+    debugCompositeCtx.fillStyle = 'rgba(15, 12, 41, 0.82)';
+    debugCompositeCtx.beginPath();
+    debugCompositeCtx.roundRect(boxX, boxY, textW, boxH, 16 * scale);
+    debugCompositeCtx.fill();
+    debugCompositeCtx.strokeStyle = 'rgba(254, 202, 87, 0.85)';
+    debugCompositeCtx.lineWidth = 2.5 * scale;
+    debugCompositeCtx.stroke();
+    debugCompositeCtx.fillStyle = '#ffffff';
+    debugCompositeCtx.fillText(hookText, cw / 2, boxY + boxH / 2, cw - 60 * scale);
+    debugCompositeCtx.restore();
+  }
+
+  debugCompositeFrameCount++;
+  if (debugRecTrack && typeof debugRecTrack.requestFrame === 'function') {
+    try { debugRecTrack.requestFrame(); } catch (e) {}
+  }
+
+  if (debugIsRecording) {
+    debugRecRaf = requestAnimationFrame(drawCompositeFrame);
+  }
+}
+
+let debugLastMime = 'video/webm';
+let debugIsRecording = false;
+let debugCompositeFrameCount = 0;
+let debugRecTrack = null;
+const debugLogLines = [];
+
+function addDebugLog(msg) {
+  const sec = debugRecStart ? ((performance.now() - debugRecStart) / 1000).toFixed(2) : '0.00';
+  const line = `[+${sec}s] ${msg}`;
+  debugLogLines.push(line);
+  if (debugLogLines.length > 80) debugLogLines.shift();
+  const box = document.getElementById('debug-log-box');
+  if (box) {
+    box.value = debugLogLines.join('\n');
+    box.scrollTop = box.scrollHeight;
+  }
+  console.log('[KnotTwistedRec]', line);
+  if (window.AndroidBridge && typeof AndroidBridge.logDebug === 'function') {
+    try { AndroidBridge.logDebug(line); } catch (e) {}
+  }
+}
+
+function copyDebugLogs() {
+  const txt = debugLogLines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => setDebugStatus('Logs copied!'));
+  } else {
+    const box = document.getElementById('debug-log-box');
+    if (box) { box.select(); document.execCommand('copy'); setDebugStatus('Logs copied!'); }
+  }
+}
+
+function startReelRecording() {
+  debugLogLines.length = 0;
+  debugRecStart = performance.now();
+  if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+    addDebugLog('ERROR: MediaRecorder or captureStream unsupported');
+    setDebugStatus('MediaRecorder not supported in this browser/WebView.');
+    return false;
+  }
+  if (!debugCompositeCanvas) {
+    debugCompositeCanvas = document.createElement('canvas');
+    debugCompositeCanvas.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;z-index:-1;pointer-events:none;';
+    document.body.appendChild(debugCompositeCanvas);
+    debugCompositeCtx = debugCompositeCanvas.getContext('2d');
+  }
+  const rawW = canvas.width || Math.round(W * dpr) || 720;
+  const rawH = canvas.height || Math.round(H * dpr) || 1280;
+  const targetW = Math.max(360, Math.min(720, rawW)) & ~1;
+  const targetH = Math.max(360, Math.round(targetW * (rawH / rawW))) & ~1;
+  debugCompositeCanvas.width = targetW;
+  debugCompositeCanvas.height = targetH;
+  addDebugLog(`Canvas: src=${rawW}x${rawH} dpr=${dpr} -> comp=${targetW}x${targetH}`);
+
+  debugRecordedChunks = [];
+  debugLastBlob = null;
+  if (debugLastBlobUrl) { URL.revokeObjectURL(debugLastBlobUrl); debugLastBlobUrl = null; }
+  const dlBtn = document.getElementById('debug-dl-btn');
+  if (dlBtn) dlBtn.disabled = true;
+
+  const codecPref = (document.getElementById('debug-codec-select') || {}).value || 'auto';
+  const mp4List = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4'];
+  const webmList = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'];
+  const mimeTypes = codecPref === 'webm' ? [...webmList, ...mp4List]
+    : codecPref === 'mp4' ? [...mp4List, ...webmList]
+    : [...mp4List, ...webmList];
+
+  const supported = mimeTypes.filter(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+  addDebugLog(`Codec pref=${codecPref} | supported=[${supported.join(', ')}]`);
+  const mimeType = supported[0] || '';
+  debugLastMime = mimeType || 'video/webm';
+  const ext = debugLastMime.includes('mp4') ? 'mp4' : 'webm';
+
+  debugRecStream = debugCompositeCanvas.captureStream(30);
+  debugRecTrack = debugRecStream.getVideoTracks()[0] || null;
+  addDebugLog(`Track: ${debugRecTrack ? `state=${debugRecTrack.readyState} enabled=${debugRecTrack.enabled} muted=${debugRecTrack.muted}` : 'NONE'}`);
+
+  try {
+    debugRecorder = mimeType ? new MediaRecorder(debugRecStream, { mimeType, videoBitsPerSecond: 3500000 }) : new MediaRecorder(debugRecStream);
+  } catch (e) {
+    addDebugLog(`Recorder init failed (${mimeType}): ${e.message}, trying fallback`);
+    try {
+      debugRecorder = new MediaRecorder(debugRecStream);
+      debugLastMime = debugRecorder.mimeType || 'video/webm';
+    } catch (e2) {
+      addDebugLog(`Fallback failed: ${e2.message}`);
+      setDebugStatus('Failed to start MediaRecorder: ' + e2.message);
+      return false;
+    }
+  }
+  addDebugLog(`Recorder created: actualMime=${debugRecorder.mimeType || mimeType || 'default'}`);
+
+  debugRecorder.onstart = () => addDebugLog(`Recorder onstart (state=${debugRecorder.state})`);
+  debugRecorder.onerror = (ev) => addDebugLog(`Recorder ERROR: ${ev.error ? ev.error.name + ': ' + ev.error.message : 'unknown'}`);
+  debugRecorder.ondataavailable = (ev) => {
+    const sz = ev.data ? ev.data.size : 0;
+    addDebugLog(`Chunk #${debugRecordedChunks.length + 1}: ${sz} bytes (frames=${debugCompositeFrameCount})`);
+    if (ev.data && sz > 0) debugRecordedChunks.push(ev.data);
+  };
+  debugRecorder.onstop = () => {
+    debugIsRecording = false;
+    if (debugRecRaf) cancelAnimationFrame(debugRecRaf);
+    clearInterval(debugRecTimerInterval);
+    const pill = document.getElementById('debug-rec-pill');
+    if (pill) pill.classList.remove('show');
+    if (debugRecStream) {
+      debugRecStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+    }
+    debugRecTrack = null;
+    const elapsedSec = ((performance.now() - debugRecStart) / 1000).toFixed(2);
+    const totalBytes = debugRecordedChunks.reduce((s, c) => s + c.size, 0);
+    addDebugLog(`onstop: elapsed=${elapsedSec}s frames=${debugCompositeFrameCount} chunks=${debugRecordedChunks.length} totalBytes=${totalBytes}`);
+
+    if (debugRecordedChunks.length > 0 && totalBytes > 0) {
+      const actualMime = (debugRecorder && debugRecorder.mimeType) || debugLastMime;
+      debugLastMime = actualMime;
+      const finalExt = actualMime.includes('mp4') ? 'mp4' : ext;
+      const blob = new Blob(debugRecordedChunks, { type: actualMime });
+      debugLastBlob = blob;
+      debugLastBlobUrl = URL.createObjectURL(blob);
+      debugLastFilename = `knot-twisted-reel-lv${level}-${Date.now()}.${finalExt}`;
+      if (dlBtn) dlBtn.disabled = false;
+      setDebugStatus(`Recorded ${(blob.size / (1024 * 1024)).toFixed(2)} MB (${finalExt}, ${debugCompositeFrameCount} frames)!`);
+      downloadLastRecording();
+    } else {
+      setDebugStatus('No video frames captured.');
+    }
+  };
+
+  debugIsRecording = true;
+  debugCompositeFrameCount = 0;
+  debugRecorder.start(1000);
+  drawCompositeFrame();
+  debugRecStart = performance.now();
+  const pill = document.getElementById('debug-rec-pill');
+  if (pill) pill.classList.add('show');
+  clearInterval(debugRecTimerInterval);
+  debugRecTimerInterval = setInterval(() => {
+    const sec = Math.floor((performance.now() - debugRecStart) / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    const tEl = document.getElementById('debug-rec-timer');
+    if (tEl) tEl.textContent = `REC ${mm}:${ss}`;
+  }, 500);
+
+  return true;
+}
+
+function downloadLastRecording() {
+  if (!debugLastBlob) return;
+  if (window.AndroidBridge && typeof AndroidBridge.saveDebugVideo === 'function') {
+    setDebugStatus('Saving to Gallery (Movies/KnotTwisted)...');
+    addDebugLog(`Converting ${(debugLastBlob.size / 1024).toFixed(1)}KB blob to Base64...`);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      try {
+        const res = AndroidBridge.saveDebugVideo(reader.result, debugLastFilename, debugLastMime);
+        addDebugLog(`AndroidBridge.saveDebugVideo -> ${res}`);
+        setDebugStatus(String(res).startsWith('OK:') ? `${res} -> Movies/KnotTwisted/${debugLastFilename}` : `Save result: ${res}`);
+      } catch (err) {
+        addDebugLog(`saveDebugVideo exception: ${err.message}`);
+        setDebugStatus('Gallery save error: ' + err.message);
+      }
+    };
+    reader.readAsDataURL(debugLastBlob);
+    return;
+  }
+  if (!debugLastBlobUrl) return;
+  const a = document.createElement('a');
+  a.href = debugLastBlobUrl;
+  a.download = debugLastFilename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function startAutoAndRecord() {
+  initAudio();
+  closeDebugReelStudio();
+  if (debugOpts.cleanUI) document.body.classList.add('reel-clean-ui');
+  if (debugOpts.autoRecord) startReelRecording();
+  debugAutoSolving = true;
+  debugSolveRunId++;
+  runAutoSolveLoop(debugSolveRunId);
+}
+
+function startAutoSolveOnly() {
+  initAudio();
+  closeDebugReelStudio();
+  if (debugOpts.cleanUI) document.body.classList.add('reel-clean-ui');
+  debugAutoSolving = true;
+  debugSolveRunId++;
+  runAutoSolveLoop(debugSolveRunId);
+}
+
+function stopAutoAndRecord() {
+  debugAutoSolving = false;
+  debugSolveRunId++;
+  hintNode = null;
+  debugCursor.visible = false;
+  debugCursor.pressed = false;
+  document.body.classList.remove('reel-clean-ui');
+  if (debugRecorder && debugRecorder.state === 'recording') {
+    debugRecorder.stop();
+  } else {
+    setDebugStatus('Stopped.');
+  }
+}
+
+if (!IS_DEBUG_ENV) {
+  ['debug-reel-fab', 'debug-rec-pill', 'debug-reel-dialog'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+} else {
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') || e.key === 'F9') {
+      e.preventDefault();
+      unlockDebugReelStudio(true);
+    }
+  });
+
+  if (new URLSearchParams(window.location.search).get('debug') === '1') {
+    unlockDebugReelStudio(false);
+  }
+}
 </script>
 </body>
 </html>

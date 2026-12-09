@@ -1,12 +1,24 @@
 package com.tangledline.game
 
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaMetadataRetriever
+import android.media.MediaMuxer
+import android.media.MediaScannerConnection
+import java.nio.ByteBuffer
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Vibrator
+import android.provider.MediaStore
+import android.util.Base64
 import android.util.Log
+import java.io.File
+import java.io.FileOutputStream
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -107,7 +119,8 @@ class MainActivity : AppCompatActivity() {
         hideSystemUI()
 
         adView.loadAd(AdRequest.Builder().build())
-        webView.loadUrl("file:///android_asset/game.html")
+        val gameUrl = if (BuildConfig.DEBUG) "file:///android_asset/game.html?debug=1" else "file:///android_asset/game.html"
+        webView.loadUrl(gameUrl)
     }
 
     // ==================== REWARDED AD ====================
@@ -218,6 +231,168 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class GameBridge {
+        @JavascriptInterface
+        fun isDebugBuild(): Boolean = BuildConfig.DEBUG
+
+        @JavascriptInterface
+        fun logDebug(msg: String) {
+            if (!BuildConfig.DEBUG) return
+            Log.d("KnotTwistedRec", msg)
+        }
+
+        @JavascriptInterface
+        fun saveDebugVideo(base64Data: String, filename: String, mimeType: String = "video/webm"): String {
+            if (!BuildConfig.DEBUG) return "disabled"
+            return try {
+                val cleanBase64 = base64Data.substringAfter("base64,", base64Data)
+                var bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+                var cleanMime = if (mimeType.contains("mp4")) "video/mp4" else "video/webm"
+                var safeName = filename.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank {
+                    if (cleanMime == "video/mp4") "knot-twisted-reel.mp4" else "knot-twisted-reel.webm"
+                }
+                Log.d("KnotTwistedRec", "saveDebugVideo: name=$safeName mime=$cleanMime bytes=${bytes.size} sdk=${Build.VERSION.SDK_INT} model=${Build.MODEL}")
+
+                var remuxInfo = "raw"
+                if (cleanMime == "video/mp4") {
+                    val remuxed = remuxMp4WithMediaMuxer(bytes)
+                    if (remuxed != null) {
+                        bytes = remuxed.first
+                        remuxInfo = remuxed.second
+                        Log.d("KnotTwistedRec", "Remuxed MP4: $remuxInfo newBytes=${bytes.size}")
+                    } else {
+                        remuxInfo = "remux-fallback"
+                    }
+                }
+
+                var savedUri: android.net.Uri? = null
+                var savedPath: String? = null
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Video.Media.DISPLAY_NAME, safeName)
+                        put(MediaStore.Video.Media.MIME_TYPE, cleanMime)
+                        put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/KnotTwisted")
+                        put(MediaStore.Video.Media.IS_PENDING, 1)
+                    }
+                    val resolver = contentResolver
+                    val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                        ?: throw IllegalStateException("MediaStore insert returned null")
+                    resolver.openOutputStream(uri)?.use { out ->
+                        out.write(bytes)
+                        out.flush()
+                    } ?: throw IllegalStateException("Cannot open MediaStore output stream")
+                    values.clear()
+                    values.put(MediaStore.Video.Media.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                    savedUri = uri
+                } else {
+                    @Suppress("DEPRECATION")
+                    val moviesDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "KnotTwisted")
+                    if (!moviesDir.exists()) moviesDir.mkdirs()
+                    val outFile = File(moviesDir, safeName)
+                    FileOutputStream(outFile).use { it.write(bytes) }
+                    MediaScannerConnection.scanFile(this@MainActivity, arrayOf(outFile.absolutePath), arrayOf(cleanMime), null)
+                    savedPath = outFile.absolutePath
+                }
+
+                var durationMs = -1L
+                var vidW = ""
+                var vidH = ""
+                val retriever = MediaMetadataRetriever()
+                try {
+                    if (savedUri != null) retriever.setDataSource(this@MainActivity, savedUri)
+                    else if (savedPath != null) retriever.setDataSource(savedPath)
+                    durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: -1L
+                    vidW = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH) ?: "?"
+                    vidH = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT) ?: "?"
+                } catch (me: Exception) {
+                    Log.w("KnotTwistedRec", "MediaMetadataRetriever failed: ${me.message}")
+                } finally {
+                    try { retriever.release() } catch (_: Exception) {}
+                }
+
+                val durStr = if (durationMs >= 0) String.format("%.1fs", durationMs / 1000.0) else "unknown"
+                val summary = "OK: ${bytes.size / 1024}KB | ${durStr} | ${vidW}x${vidH} | $cleanMime ($remuxInfo)"
+                Log.d("KnotTwistedRec", "Saved result -> $summary")
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "Saved ($durStr, ${bytes.size / 1024}KB) -> Movies/KnotTwisted/$safeName", Toast.LENGTH_LONG).show()
+                }
+                summary
+            } catch (e: Exception) {
+                Log.e("KnotTwistedRec", "Failed to save debug video", e)
+                val err = "ERR: ${e.message}"
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "Save failed: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+                err
+            }
+        }
+
+        private fun remuxMp4WithMediaMuxer(inputBytes: ByteArray): Pair<ByteArray, String>? {
+            val tempIn = File(cacheDir, "raw_rec_${System.currentTimeMillis()}.mp4")
+            val tempOut = File(cacheDir, "fixed_rec_${System.currentTimeMillis()}.mp4")
+            val extractor = MediaExtractor()
+            var muxer: MediaMuxer? = null
+            return try {
+                FileOutputStream(tempIn).use { it.write(inputBytes) }
+                extractor.setDataSource(tempIn.absolutePath)
+                var videoTrackIdx = -1
+                for (i in 0 until extractor.trackCount) {
+                    val fmt = extractor.getTrackFormat(i)
+                    val mime = fmt.getString(android.media.MediaFormat.KEY_MIME) ?: ""
+                    if (mime.startsWith("video/")) {
+                        videoTrackIdx = i
+                        break
+                    }
+                }
+                if (videoTrackIdx < 0) return null
+
+                extractor.selectTrack(videoTrackIdx)
+                val format = extractor.getTrackFormat(videoTrackIdx)
+                muxer = MediaMuxer(tempOut.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+                val outTrackIdx = muxer.addTrack(format)
+                muxer.start()
+
+                val buffer = ByteBuffer.allocate(1024 * 1024)
+                val info = MediaCodec.BufferInfo()
+                var sampleCount = 0
+                var prevPtsUs = -1L
+                while (true) {
+                    val sampleSize = extractor.readSampleData(buffer, 0)
+                    if (sampleSize < 0) break
+                    var ptsUs = extractor.sampleTime
+                    if (ptsUs < 0) ptsUs = if (prevPtsUs < 0) 0L else prevPtsUs + 33333L
+                    if (prevPtsUs >= 0 && ptsUs <= prevPtsUs) ptsUs = prevPtsUs + 33333L
+                    prevPtsUs = ptsUs
+
+                    val exFlags = extractor.sampleFlags
+                    var codecFlags = 0
+                    if ((exFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) {
+                        codecFlags = codecFlags or MediaCodec.BUFFER_FLAG_KEY_FRAME
+                    }
+                    info.set(0, sampleSize, ptsUs, codecFlags)
+                    muxer.writeSampleData(outTrackIdx, buffer, info)
+                    sampleCount++
+                    extractor.advance()
+                }
+                muxer.stop()
+                muxer.release()
+                muxer = null
+
+                if (sampleCount <= 1 || !tempOut.exists() || tempOut.length() == 0L) return null
+                val outBytes = tempOut.readBytes()
+                Pair(outBytes, "remuxed:${sampleCount}samples")
+            } catch (e: Exception) {
+                Log.w("KnotTwistedRec", "remuxMp4WithMediaMuxer failed: ${e.message}")
+                null
+            } finally {
+                try { muxer?.release() } catch (_: Exception) {}
+                try { extractor.release() } catch (_: Exception) {}
+                tempIn.delete()
+                tempOut.delete()
+            }
+        }
+
         @JavascriptInterface
         fun requestAdForHint() {
             runOnUiThread { showRewardedAd { grantBonusHint() } }
